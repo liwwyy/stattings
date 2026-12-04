@@ -38,6 +38,8 @@ public class PikaNetworkTest {
 
     @Test public void keepsPikaBedWarsStatsInSpectatorMode() {
         assertTrue(PikaNetwork.spectatorSidebar("§cSpectator", Collections.emptyList()));
+        assertTrue(PikaNetwork.spectatorSidebar("BED WARS Spectator", Collections.emptyList()));
+        assertEquals(2, PikaNetwork.resolvePhase(0, 0, "BED WARS Spectator", Collections.emptyList(), false, false, true));
         assertTrue(PikaNetwork.spectatorSidebar("Bed Wars", Collections.singletonList("Spectating: Player")));
         assertEquals(2, PikaNetwork.resolvePhase(2, 0, "", Collections.emptyList(), false, false, true));
         assertEquals(2, PikaNetwork.resolvePhase(2, 0, "Spectator", Collections.emptyList(), false, true, true));

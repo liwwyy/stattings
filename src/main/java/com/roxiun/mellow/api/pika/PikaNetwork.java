@@ -185,7 +185,9 @@ public final class PikaNetwork {
 
     private static boolean spectatorTitle(String title) {
         String heading = plain(title).trim();
-        return heading.equals("spectating") || heading.equals("spectator") || heading.equals("spectator mode");
+        return heading.equals("spectating") || heading.startsWith("spectating:")
+            || heading.equals("spectator") || heading.equals("spectator mode")
+            || heading.matches("bed\\s*wars\\s+(?:spectator(?: mode)?|spectating)");
     }
 
     private static boolean isBedWarsText(String value) {
