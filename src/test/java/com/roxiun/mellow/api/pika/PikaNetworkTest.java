@@ -34,6 +34,7 @@ public class PikaNetworkTest {
         assertEquals(0, PikaNetwork.resolvePhase(2, 0, "BED WARS", Collections.singletonList("Your Level: 20"), false, true, false));
         assertEquals(0, PikaNetwork.resolvePhase(2, 0, "Sky Wars", Collections.emptyList(), false, true, false));
         assertEquals(1, PikaNetwork.resolvePhase(2, 1, "BED WARS", Collections.singletonList("Map: Aquarium"), false, true, false));
+        assertEquals(1, PikaNetwork.resolvePhase(0, 1, "BedWars Lobby", Collections.singletonList("Map: Aquarium"), false, false, false));
     }
 
     @Test public void keepsPikaBedWarsStatsInSpectatorMode() {

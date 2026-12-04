@@ -152,9 +152,9 @@ public final class PikaNetwork {
     static int resolvePhase(int previous, int observed, String title, List<String> lines,
                             boolean recentStart, boolean recentBedWarsSidebar, boolean spectator) {
         if (observed == LIVE) return LIVE;
+        if (observed == WAITING && !recentStart && !spectator) return WAITING;
         if (lobbySidebar(title, lines)) return OUTSIDE;
         if (recentStart) return LIVE;
-        if (observed == WAITING && !spectator) return WAITING;
 
         boolean bedWars = isBedWarsText(title) || lines.stream().anyMatch(PikaNetwork::isBedWarsText);
         if (spectator && (bedWars || previous == LIVE && (title.isEmpty() || spectatorTitle(title)))) return LIVE;
