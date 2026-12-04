@@ -6,6 +6,14 @@ import java.util.*;
 public final class StatOrder {
     private StatOrder() {}
     public static final String[] BEDWARS = com.roxiun.mellow.stats.GameRegistry.BEDWARS.columnOptions();
+    public static int[] pikaBedwarsColumns(String[] selected) {
+        if (selected == null) return new int[0];
+        String[] sharedNames = Arrays.stream(selected)
+            .map(name -> "LVL".equals(name) ? "Stars" : "HWS".equals(name) ? "Winstreak" : name)
+            .toArray(String[]::new);
+        return toColumns(BEDWARS, sharedNames);
+    }
+
     public static final String[] SKYWARS = com.roxiun.mellow.stats.GameRegistry.SKYWARS.columnOptions();
     public static final String[] DUELS = com.roxiun.mellow.stats.GameRegistry.DUELS.columnOptions();
 

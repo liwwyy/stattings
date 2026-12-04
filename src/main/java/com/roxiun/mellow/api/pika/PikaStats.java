@@ -87,15 +87,13 @@ final class PikaStats {
         return row == null ? null : row.stats;
     }
 
-    String pendingStatus(String name, int mode, int period) {
-        if (System.currentTimeMillis() < blockedUntil) return "Rate limited";
-        Entry entry = rows.get(rowKey(name, mode, period));
-        return entry != null && !entry.pending && entry.stats == null ? "API unavailable" : "…";
+    boolean hasKey() {
+        return key != null && !key.isEmpty();
     }
 
     void request(String name, int mode, int period) {
         String credential = key;
-        if (credential == null || rejected() || !PikaNetwork.validName(name)) return;
+        if (credential == null || credential.isEmpty() || rejected() || !PikaNetwork.validName(name)) return;
         long now = System.currentTimeMillis();
         if (now >= nextPrune) {
             nextPrune = now + 60_000;
@@ -171,12 +169,11 @@ final class PikaStats {
         Integer highestStreak = stat(data, name, "Highest winstreak reached");
         Integer beds = stat(data, name, "Beds destroyed");
         if (beds == null) beds = stat(data, name, "Beds broken");
-        String stars = level == null ? null : com.roxiun.mellow.util.formatting.FormattingUtils.formatStars(level.toString());
         com.roxiun.mellow.stats.bedwars.BedwarsPlayer numbers = new com.roxiun.mellow.stats.bedwars.BedwarsPlayer(
-            name, stars, finals == null || finalDeaths == null ? 0 : finals / (double) Math.max(1, finalDeaths),
+            name, null, finals == null || finalDeaths == null ? 0 : finals / (double) Math.max(1, finalDeaths),
             zero(highestStreak), zero(finals), zero(finalDeaths), zero(wins), zero(losses), zero(beds), 0, zero(finals));
         TabStats formatted = com.roxiun.mellow.stats.GameRegistry.BEDWARS.tabStats(numbers);
-        if (level != null) values.put("stars", formatted.value("stars"));
+        if (level != null) values.put("stars", level.toString());
         if (wins != null) values.put("wins", formatted.value("wins"));
         if (finals != null) values.put("finals", formatted.value("finals"));
         if (highestStreak != null) values.put("winstreak", formatted.value("winstreak"));

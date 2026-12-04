@@ -299,6 +299,9 @@ public class Mellow {
         com.roxiun.mellow.platform.ClientCommands.register(
             new BedwarsCommand(playerCache, config, blacklistManager)
         );
+        //? if ornithe {
+        com.roxiun.mellow.platform.ClientCommands.register(new com.roxiun.mellow.commands.PikaBedwarsCommand());
+        //?}
         com.roxiun.mellow.platform.ClientCommands.register(
             new SkywarsCommand(playerCache, config)
         );

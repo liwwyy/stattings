@@ -21,7 +21,14 @@ public final class PikaNetwork {
     private Object world;
     private boolean active;
     private boolean waiting;
-    private boolean authenticated;
+    private static final int OUTSIDE = 0;
+    private static final int WAITING = 1;
+    private static final int LIVE = 2;
+    private static final long SIDEBAR_TRANSITION_MS = 8000;
+    private int phase;
+    private long lastMatchSignal;
+    private long lastBedWarsSidebar;
+    private String automaticKey;
     private long joined;
     private long nextKeyRequest;
     private long captureUntil;
@@ -67,17 +74,30 @@ public final class PikaNetwork {
         }
         if (world != mc.theWorld) {
             world = mc.theWorld;
-            active = false;
+            if (lastMatchSignal == 0 || now - lastMatchSignal > SIDEBAR_TRANSITION_MS) {
+                phase = OUTSIDE;
+                lastBedWarsSidebar = 0;
+            }
             com.roxiun.mellow.feature.stats.tab.TabSocial.clearArrivals();
             stats.resetRequests();
         }
         String title = ScoreboardUtils.getSidebarTitle(true);
         List<String> lines = ScoreboardUtils.getSidebarLines(true);
-        int phase = bedWarsPhase(title, lines);
-        if (active && phase == 0) stats.resetRequests();
-        active = phase != 0;
-        waiting = phase == 1;
-        if (!active && lobbyTitle(title) && (!authenticated || stats.rejected())
+        int nextPhase = bedWarsPhase(title, lines);
+        if (nextPhase != OUTSIDE) lastBedWarsSidebar = now;
+        boolean recentStart = lastMatchSignal > 0 && now - lastMatchSignal <= SIDEBAR_TRANSITION_MS;
+        nextPhase = resolvePhase(phase, nextPhase, title, lines, recentStart,
+            lastBedWarsSidebar > 0 && now - lastBedWarsSidebar <= SIDEBAR_TRANSITION_MS);
+        if (phase != OUTSIDE && nextPhase == OUTSIDE) {
+            stats.resetRequests();
+            lastMatchSignal = 0;
+        }
+        phase = nextPhase;
+        active = phase != OUTSIDE;
+        waiting = phase == WAITING;
+        String manual = manualKey();
+        stats.setKey(manual.isEmpty() ? automaticKey : manual);
+        if (!active && lobbyTitle(title) && manual.isEmpty() && (automaticKey == null || stats.rejected())
             && attempts < 3 && now - joined >= 3000 && now >= nextKeyRequest) {
             attempts++;
             nextKeyRequest = now + 60_000;
@@ -86,7 +106,8 @@ public final class PikaNetwork {
         }
         List<NetworkPlayerInfo> players = rows(connection.getPlayerInfoMap());
         com.roxiun.mellow.feature.stats.tab.TabSocial.observeArrivals(players);
-        if (!active || !authenticated || stats.rejected() || !Mellow.config.tabStats && Mellow.config.pikaNametagStat == 0) return;
+        if (!active || !stats.hasKey() || stats.rejected()
+            || !Mellow.config.tabStats && Mellow.config.pikaNametagStat == 0) return;
         stats.resize(Mellow.config.pikaApiWorkers);
         request(mc.thePlayer.getName());
         int count = 0;
@@ -101,23 +122,76 @@ public final class PikaNetwork {
         return clean.contains("pikanetwork") || clean.contains("lobby") || clean.contains("bedwars");
     }
 
+    private static final Pattern TEAM_LINE = Pattern.compile(
+        "^\\s*(?:[rbygawps]\\s+)?(?:red|blue|green|yellow|aqua|white|pink|gray|grey)(?:\\s+team)?"
+            + "\\s*(?::|[-–»►✓✔✗✘✖✕✦✅❌]|[0-9]).*$");
+    private static final Pattern MATCH_EVENT = Pattern.compile(
+        "^\\s*(?:next (?:event|upgrade)|game ends?|diamond (?:ii|iii)|emerald (?:ii|iii)|bed (?:destruction|destroy)|sudden death)"
+            + "\\s*[:»►-].*$");
+    private static final Pattern MATCH_START = Pattern.compile(
+        "^(?:bedwars\\s*►\\s*you are now in team (?:red|blue|green|yellow|aqua|white|pink|gr[ae]y)[.!]?|"
+            + "good\\s*luck with your bed\\s*wars game[.!]?)$");
+
     static int bedWarsPhase(String title, List<String> lines) {
-        boolean bedWars = plain(title).replaceAll("\\s+", "").contains("bedwars");
+        boolean bedWars = isBedWarsText(title);
         boolean map = false;
-        boolean teams = false;
+        boolean ready = false;
+        boolean live = false;
         for (String line : lines) {
-            String text = plain(line);
-            bedWars |= text.replaceAll("\\s+", "").contains("bedwars");
-            map |= text.trim().startsWith("map:");
-            teams |= text.matches("^\\s*(?:[rbygawp]\\s+)?(?:red|blue|green|yellow|aqua|white|pink|gray|grey)\\s*:.*");
+            String text = plain(line).trim();
+            bedWars |= isBedWarsText(text);
+            map |= text.startsWith("map:");
+            ready |= text.startsWith("starting in") || text.contains("waiting for players");
+            live |= TEAM_LINE.matcher(text).matches() || MATCH_EVENT.matcher(text).matches();
         }
-        return !bedWars ? 0 : teams ? 2 : map ? 1 : 0;
+        return !bedWars ? OUTSIDE : live ? LIVE : map || ready ? WAITING : OUTSIDE;
+    }
+
+    static int resolvePhase(int previous, int observed, String title, List<String> lines,
+                            boolean recentStart, boolean recentBedWarsSidebar) {
+        if (observed == LIVE || recentStart && !plain(title).contains("lobby")) return LIVE;
+        if (observed == WAITING) return WAITING;
+        if (previous == LIVE && (isBedWarsText(title) || title.isEmpty() && recentBedWarsSidebar)) {
+            for (String line : lines) {
+                String text = plain(line).trim();
+                if (text.startsWith("your level") || text.startsWith("level progress") || text.startsWith("select a mode")
+                    || text.startsWith("lobby:") || text.contains("coins:")) return OUTSIDE;
+            }
+            return LIVE;
+        }
+        return OUTSIDE;
+    }
+
+    private static boolean isBedWarsText(String value) {
+        return plain(value).replaceAll("\\s+", "").contains("bedwars");
+    }
+
+    static boolean isMatchStart(String message) {
+        return MATCH_START.matcher(plain(message).trim()).matches();
+    }
+
+    private static String manualKey() {
+        String configured = Mellow.config.pikaApiKey;
+        return configured == null ? "" : configured.trim();
+    }
+
+    public String editableKey() {
+        String value = manualKey();
+        return value.isEmpty() && automaticKey != null ? automaticKey : value;
     }
 
     public boolean onChat(String message, byte type) {
         if (!Mellow.isEnabled() || !connected() || connection != Minecraft.getMinecraft().getNetHandler()
             || type != 0 && type != 1) return false;
         long now = System.currentTimeMillis();
+        if (isMatchStart(message)) {
+            lastMatchSignal = now;
+            lastBedWarsSidebar = now;
+            phase = LIVE;
+            world = Minecraft.getMinecraft().theWorld;
+            active = true;
+            waiting = false;
+        }
         boolean captured = false;
         for (String line : message.split("\\r?\\n")) {
             String text = line.replaceAll("(?i)§[0-9a-fk-or]", "").trim();
@@ -126,8 +200,8 @@ public final class PikaNetwork {
             } else if (now <= captureUntil && KEY.matcher(text).matches()) {
                 captureUntil = 0;
                 keyRequestedUntil = 0;
-                stats.setKey(text);
-                authenticated = true;
+                automaticKey = text;
+                if (manualKey().isEmpty()) stats.setKey(text);
                 captured = true;
             }
         }
@@ -139,7 +213,10 @@ public final class PikaNetwork {
         world = null;
         active = false;
         waiting = false;
-        authenticated = false;
+        automaticKey = null;
+        phase = OUTSIDE;
+        lastMatchSignal = 0;
+        lastBedWarsSidebar = 0;
         attempts = 0;
         captureUntil = 0;
         keyRequestedUntil = 0;
@@ -155,27 +232,18 @@ public final class PikaNetwork {
         return stats.get(name, Mellow.config.pikaMode, Mellow.config.pikaPeriod);
     }
 
-    public String decorateTabName(String text, String name) {
-        TabStats row = tab(name);
-        if (row == null) {
-            String status = !authenticated || stats.rejected() ? "API key"
-                : stats.pendingStatus(name, Mellow.config.pikaMode, Mellow.config.pikaPeriod);
-            return text + " §8[" + status + "]§r";
-        }
-        String status = row.value("pika_status");
-        return status == null ? text : text + " §8[" + status + "]§r";
-    }
-
     public String lookupMessage(String name) {
-        if (!active()) return "§7Join a PikaNetwork BedWars waiting room or match to look up stats.";
+        if (!connected()) return "§7Join PikaNetwork to look up BedWars stats.";
+        String manual = manualKey();
+        stats.setKey(manual.isEmpty() && connection == Minecraft.getMinecraft().getNetHandler() ? automaticKey : manual);
         if (!validName(name)) return "§cEnter a valid Minecraft username.";
-        if (!authenticated || stats.rejected()) return "§7Pika API key unavailable. Link your Discord with /linkaccount and return to the lobby.";
+        if (!stats.hasKey() || stats.rejected()) return "§7Pika API key unavailable. Edit it in OneConfig or use /apikey in the Pika lobby.";
         TabStats result = tab(name);
-        request(name);
+        stats.request(name, Mellow.config.pikaMode, Mellow.config.pikaPeriod);
         if (result == null) return "§7Fetching Pika BedWars stats for " + name + ". Run the command again shortly.";
         if (result.value("pika_status") != null) return "§7" + name + " §8| §7" + result.value("pika_status");
-        return "§b" + name + " §7| Pika BedWars §7| FKDR: §f" + value(result, "fkdr")
-            + " §7| WLR: §f" + value(result, "wlr") + " §7| Highest WS: §f" + value(result, "winstreak");
+        return "§b" + name + " §7| Pika BedWars §7| LVL: §f" + value(result, "stars") + " §7| FKDR: §f" + value(result, "fkdr")
+            + " §7| WLR: §f" + value(result, "wlr") + " §7| HWS: §f" + value(result, "winstreak");
     }
 
     private static String value(TabStats result, String id) {

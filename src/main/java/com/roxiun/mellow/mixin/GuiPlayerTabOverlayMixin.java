@@ -53,7 +53,7 @@ public class GuiPlayerTabOverlayMixin {
             String name = result == null ? cir.getReturnValue()
                 : handlePlayerWithStats(networkPlayerInfoIn, playerName, result, StatScope.BEDWARS, null);
             if (name == null || name.isEmpty()) name = cir.getReturnValue();
-            cir.setReturnValue(com.roxiun.mellow.feature.stats.tab.TabSocial.decorate(pika.decorateTabName(name, playerName), networkPlayerInfoIn));
+            cir.setReturnValue(com.roxiun.mellow.feature.stats.tab.TabSocial.decorate(name, networkPlayerInfoIn));
             return;
         }
         //?}
@@ -390,6 +390,8 @@ public class GuiPlayerTabOverlayMixin {
                     return new String[] { Mellow.config.showNickWithBrackets ? "§5[§lNICK§r§5]§r" : "§5§lNICK§r", "false" };
                 }
                 if (value == null || value.isEmpty()) return null;
+                if (pika && stat.style() == StatDefinition.Style.BEDWARS_STARS)
+                    return new String[] {value + "§r", "false"};
                 return new String[] { stat.style() == StatDefinition.Style.BEDWARS_STARS
                     ? formatStarsForTab(value, Mellow.config.showStarsWithBrackets) : value + "§r", "false" };
             case HEALTH:

@@ -20,6 +20,22 @@ public class PikaNetworkTest {
         assertEquals(0, PikaNetwork.bedWarsPhase("Sky Wars", Collections.singletonList("Map: Other")));
     }
 
+    @Test public void identifiesPikaTeamIndicatorsAndMatchTimers() {
+        assertEquals(2, PikaNetwork.bedWarsPhase("BedWars", Arrays.asList("§aG Green ✓", "Diamond II: 2:13")));
+        assertEquals(2, PikaNetwork.bedWarsPhase("BED WARS", Collections.singletonList("§cRed ✗")));
+    }
+
+    @Test public void keepsTheTabAcrossTheMatchStartFromTheClientLog() {
+        assertTrue(PikaNetwork.isMatchStart("BedWars ► You are now in team Green."));
+        assertTrue(PikaNetwork.isMatchStart("                  Goodluck with your BedWars Game"));
+        assertFalse(PikaNetwork.isMatchStart("Player: BedWars ► You are now in team Green."));
+        assertEquals(2, PikaNetwork.resolvePhase(1, 0, "", Collections.emptyList(), true, true));
+        assertEquals(2, PikaNetwork.resolvePhase(2, 0, "BED WARS", Collections.singletonList("Kills: 1"), false, true));
+        assertEquals(0, PikaNetwork.resolvePhase(2, 0, "BED WARS", Collections.singletonList("Your Level: 20"), false, true));
+        assertEquals(0, PikaNetwork.resolvePhase(2, 0, "Sky Wars", Collections.emptyList(), false, true));
+        assertEquals(1, PikaNetwork.resolvePhase(2, 1, "BED WARS", Collections.singletonList("Map: Aquarium"), false, true));
+    }
+
     @Test public void preservesRealNamesAndFiltersDecorativeRows() {
         assertTrue(PikaNetwork.validName("Player_123"));
         assertFalse(PikaNetwork.validName("§7------"));

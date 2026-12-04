@@ -42,7 +42,7 @@ public class MellowOneConfig extends Config {
 
 
     @Dropdown(title = "Pika Nametag Stat", category = "Stats", subcategory = "PikaNetwork",
-        options = {"Off", "FKDR", "Level", "WLR", "Highest Winstreak", "Finals", "Wins", "Beds"})
+        options = {"Off", "FKDR", "LVL", "WLR", "HWS", "Finals", "Wins", "Beds"})
     public int pikaNametagStat;
 
     @Switch(title = "Auto Update Check", category = "General", subcategory = "General")
@@ -292,14 +292,24 @@ public class MellowOneConfig extends Config {
     public boolean highlightTaggedPlayers = false;
 
     @DraggableList(
-        title = "BedWars Stat Order",
+        title = "Hypixel BedWars Stat Order",
         description = "Drag stats to change their order. Uncheck a stat to hide it.",
         category = "Tab Stats",
         subcategory = "Stat Order",
         checkable = true,
-        options = {"Team", "Stars", "Name", "FKDR", "Winstreak", "WLR", "BBLR", "Wins", "Beds", "Finals", "HP", "Tags", "Ping", "Pika Rank", "Pika Guild"}
+        options = {"Team", "Stars", "Name", "FKDR", "Winstreak", "WLR", "BBLR", "Wins", "Beds", "Finals", "HP", "Tags", "Ping"}
     )
     public String[] bedwarsStatOrder = {"Team", "Stars", "Name", "FKDR", "Winstreak", "HP"};
+
+    @DraggableList(
+        title = "Pika BedWars Stat Order",
+        description = "Drag the PikaNetwork BedWars stats to reorder them. Uncheck a stat to hide it.",
+        category = "Tab Stats",
+        subcategory = "Stat Order",
+        checkable = true,
+        options = {"Team", "LVL", "Name", "FKDR", "HWS", "WLR", "Wins", "Beds", "Finals", "HP", "Ping", "Pika Rank", "Pika Guild"}
+    )
+    public String[] pikaBedwarsStatOrder = {"Team", "LVL", "Name", "FKDR", "HP"};
 
     @DraggableList(
         title = "SkyWars Stat Order",
@@ -703,6 +713,9 @@ public class MellowOneConfig extends Config {
     public String hypixelApiKey = "";
 
     @Include
+    public String pikaApiKey = "";
+
+    @Include
     public String auroraApiKey = "";
 
     @Include
@@ -785,7 +798,7 @@ public class MellowOneConfig extends Config {
         dependOn("tabStats", "showStarsWithBrackets", "showNickWithBrackets", "showRanksInGameTabStats",
             "extendedTabStatsView", "extendedTabStatsDoubleTapPin", "extendedTabStatsStyle", "extendedTabStatsInLobbies", "extendedTabStatsHeaders", "extendedTabStatsShowHeads",
             "extendedTabStatsTeamColumnMode", "extendedTabStatsStripCombinedTeamPadding", "highlightTaggedPlayers",
-            "bedwarsStatOrder", "skywarsStatOrder", "duelsStatOrder", "buildBattleStatOrder", "tntRunStatOrder", "tntTagStatOrder", "bowSpleefStatOrder", "murderMysteryStatOrder", "showDot12", "showDot23", "showDot34",
+            "bedwarsStatOrder", "pikaBedwarsStatOrder", "skywarsStatOrder", "duelsStatOrder", "buildBattleStatOrder", "tntRunStatOrder", "tntTagStatOrder", "bowSpleefStatOrder", "murderMysteryStatOrder", "showDot12", "showDot23", "showDot34",
             "showDot45", "showDot56", "showDot67", "showDot78", "showDot89", "showDot910",
             "showUrchinTagsInTab", "showXadiaTagsInTab", "showWatcherTagsInTab");
         dependOn("extendedTabStatsView", "extendedTabStatsDoubleTapPin", "extendedTabStatsStyle", "extendedTabStatsInLobbies", "extendedTabStatsHeaders",
@@ -849,6 +862,22 @@ public class MellowOneConfig extends Config {
             hypixelApiKey = value;
             save();
         })));
+    }
+
+    @Button(
+        description = "Set a key manually or clear it to use the key obtained from PikaNetwork.",
+        title = "Pika API Key",
+        text = "Edit Key",
+        category = "API Keys",
+        subcategory = "PikaNetwork"
+    )
+    public void editPikaKey() {
+        net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getMinecraft();
+        mc.addScheduledTask(() -> mc.displayGuiScreen(new ApiKeyScreen(mc.currentScreen, "Pika API Key",
+            com.roxiun.mellow.api.pika.PikaNetwork.INSTANCE.editableKey(), value -> {
+                pikaApiKey = value;
+                save();
+            })));
     }
 
     @Button(

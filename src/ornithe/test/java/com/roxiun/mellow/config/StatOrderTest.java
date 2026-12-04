@@ -4,6 +4,11 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 public class StatOrderTest {
+    @org.junit.Test public void pikaColumnsKeepTheSharedStatIndices() {
+        org.junit.Assert.assertArrayEquals(new int[] {2, 1, 4, 3},
+            StatOrder.pikaBedwarsColumns(new String[] {"Name", "LVL", "HWS", "FKDR"}));
+    }
+
     @Test public void resolvesReorderedEnabledStatsForEachMode() {
         assertArrayEquals(new int[]{13, 2, 11}, StatOrder.toColumns(StatOrder.BEDWARS, new String[]{"Ping", "Name", "HP"}));
         assertArrayEquals(new int[]{1, 10, 8}, StatOrder.toColumns(StatOrder.SKYWARS, new String[]{"Level", "Ping", "HP"}));

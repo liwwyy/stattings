@@ -23,6 +23,7 @@ public class MellowOneConfig extends Config {
 
     public boolean enabled = true;
     public int pikaApiWorkers = 8;
+    public String pikaApiKey = "";
     public int pikaMode;
     public int pikaPeriod;
     public int pikaNametagStat;

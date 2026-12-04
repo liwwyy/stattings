@@ -100,6 +100,16 @@ public final class ClientSmokeTest implements ClientModInitializer {
             .getCompletions("/mel").join();
         if (!java.util.Arrays.asList(completions).contains("/mellow"))
             throw new AssertionError("Mellow commands missing from OneConfig dispatcher");
+        for (String command : new String[]{"/hbw", "/pbw"}) {
+            String[] results = org.polyfrost.oneconfig.internal.legacy.command.ClientCommandInternals
+                .getCompletions(command.substring(0, 3)).join();
+            if (!java.util.Arrays.asList(results).contains(command))
+                throw new AssertionError(command + " missing from OneConfig dispatcher");
+        }
+        String[] oldBedwarsNames = org.polyfrost.oneconfig.internal.legacy.command.ClientCommandInternals
+            .getCompletions("/bw").join();
+        if (java.util.Arrays.asList(oldBedwarsNames).contains("/bw"))
+            throw new AssertionError("Server /bw was registered as a client command");
         for (String name : new String[]{"Accept Request", "Deny Request"}) {
             long count = java.util.Arrays.stream(Minecraft.getMinecraft().gameSettings.keyBindings)
                 .filter(binding -> name.equals(binding.getKeyDescription())).count();

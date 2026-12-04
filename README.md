@@ -111,7 +111,8 @@ Under **Tab Stats**, Ornithe uses draggable entries that you can uncheck to hide
 
 | Command | Purpose |
 | --- | --- |
-| `/bw <player>` | BedWars stats and blacklist tags from all enabled APIs and your local blacklist |
+| `/hbw <player>` | Hypixel BedWars stats and blacklist tags from enabled providers and your local blacklist |
+| `/pbw <player>` | PikaNetwork BedWars stats using the mode and period selected in OneConfig |
 | `/sw <player>` | SkyWars stats |
 | `/pv [player]` | Profile viewer (defaults to yourself) |
 | `/coral <player>`, `/xadia <player>` | Provider tag lookups |

@@ -133,8 +133,9 @@ public final class ExtendedTabStatsColumns {
         }
         if (scope != StatScope.BEDWARS) return game.defaultColumns();
         //? if ornithe {
+        if (com.roxiun.mellow.api.pika.PikaNetwork.INSTANCE.active())
+            return StatOrder.pikaBedwarsColumns(config.pikaBedwarsStatOrder);
         int[] selected = StatOrder.toColumns(StatOrder.BEDWARS, config.bedwarsStatOrder);
-        if (com.roxiun.mellow.api.pika.PikaNetwork.INSTANCE.active()) return selected;
         return java.util.Arrays.stream(selected)
             .filter(column -> !game.columns().get(column).id().startsWith("pika_")).toArray();
         //?} else {

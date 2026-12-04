@@ -740,8 +740,10 @@ public class ExtendedStatsTabOverlay extends Gui {
             return "";
         }
         StatDefinition definition = ExtendedTabStatsColumns.definition(scope, column);
-        if (com.roxiun.mellow.api.pika.PikaNetwork.INSTANCE.active() && definition != null
-            && "winstreak".equals(definition.id())) return "Highest WS";
+        if (com.roxiun.mellow.api.pika.PikaNetwork.INSTANCE.active() && definition != null) {
+            if ("winstreak".equals(definition.id())) return "HWS";
+            if ("stars".equals(definition.id())) return "LVL";
+        }
         String label = ExtendedTabStatsColumns.getHeaderLabel(scope, column);
         switch (label) {
             case "TEAM": case "STARS": case "NAME": case "LEVEL": case "WINS":
@@ -869,7 +871,6 @@ public class ExtendedStatsTabOverlay extends Gui {
         }
 
         if (column == 2 && value != null) {
-            if (pika) value = com.roxiun.mellow.api.pika.PikaNetwork.INSTANCE.decorateTabName(value, playerName);
             return TabSocial.decorate(value, info);
         }
         return value == null ? "" : value;
@@ -891,6 +892,7 @@ public class ExtendedStatsTabOverlay extends Gui {
                 if (isNicked && (value == null || value.isEmpty())) return getNickLabel();
                 if (value == null || value.isEmpty()) return "";
                 return definition.style() == StatDefinition.Style.BEDWARS_STARS
+                    && !com.roxiun.mellow.api.pika.PikaNetwork.INSTANCE.active()
                     ? formatStarsForTab(value, config.showStarsWithBrackets) : value + "§r";
             case TITLE:
                 if (isNicked && (value == null || value.isEmpty())) return getNickLabel();

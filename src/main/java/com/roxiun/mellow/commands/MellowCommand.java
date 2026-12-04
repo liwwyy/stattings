@@ -50,9 +50,13 @@ public class MellowCommand extends CommandBase {
         sender.addChatMessage(new ChatComponentText(""));
         sender.addChatMessage(
             new ChatComponentText(
-                "§r§5/bw <username>:§d Check a player's Bedwars stats and blacklist tags from all enabled APIs and the local blacklist.§r"
+                "§r§5/hbw <username>:§d Check a player's Hypixel BedWars stats and blacklist tags from all enabled APIs and the local blacklist.§r"
             )
         );
+        //? if ornithe {
+        sender.addChatMessage(new ChatComponentText(
+            "§r§5/pbw <username>:§d Check a player's PikaNetwork BedWars stats.§r"));
+        //?}
         sender.addChatMessage(
             new ChatComponentText(
                 "§r§5/sw <username>:§d Manually check skywars stats of a player.§r"

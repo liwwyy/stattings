@@ -15,7 +15,7 @@ import net.minecraft.command.CommandBase;
 import net.minecraft.command.ICommandSender;
 import net.minecraft.util.BlockPos;
 
-/** Shared entrypoint for every registered game; existing /bw and /sw output stays unchanged. */
+/** Shared entrypoint for every registered game; existing /hbw and /sw output stays unchanged. */
 public final class StatsCommand extends CommandBase {
     private final PlayerCache cache;
     public StatsCommand(PlayerCache cache) { this.cache = cache; }

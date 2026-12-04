@@ -46,6 +46,7 @@ final class PreferenceLayout {
         if (field.startsWith("hitbox")) return "colourAdjustments";
         return switch (field) {
             case "bedwarsStatOrder" -> "bedwarsLayout";
+            case "pikaBedwarsStatOrder" -> "pikaBedwarsLayout";
             case "skywarsStatOrder" -> "skywarsLayout";
             case "duelsStatOrder" -> "duelsLayout";
             case "buildBattleStatOrder" -> "buildBattleLayout";
@@ -64,7 +65,8 @@ final class PreferenceLayout {
         return switch (group) {
             case "tabSeparators" -> "Standard View Separators";
             case "colourAdjustments" -> "Colour Adjustments";
-            case "bedwarsLayout" -> "BedWars Stat Order";
+            case "bedwarsLayout" -> "Hypixel BedWars Stat Order";
+            case "pikaBedwarsLayout" -> "Pika BedWars Stat Order";
             case "skywarsLayout" -> "SkyWars Stat Order";
             case "duelsLayout" -> "Duels Stat Order";
             case "buildBattleLayout" -> "Build Battle Stat Order";
