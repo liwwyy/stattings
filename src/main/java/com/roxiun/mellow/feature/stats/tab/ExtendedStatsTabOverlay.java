@@ -266,10 +266,10 @@ public class ExtendedStatsTabOverlay extends Gui {
     }
 
     private List<NetworkPlayerInfo> collectPlayers(NetHandlerPlayClient netHandler) {
-        List<NetworkPlayerInfo> sorted = PLAYER_ORDERING.sortedCopy(
+        List<NetworkPlayerInfo> sorted = TabSocial.rows(PLAYER_ORDERING.sortedCopy(
             netHandler.getPlayerInfoMap()
-        );
-        List<NetworkPlayerInfo> filtered = TabSocial.rows(sorted);
+        ));
+        List<NetworkPlayerInfo> filtered = sorted;
         if (shouldFilterObfuscatedPregameEntries()) {
             filtered = new ArrayList<>(sorted.size());
             for (NetworkPlayerInfo info : sorted) {
