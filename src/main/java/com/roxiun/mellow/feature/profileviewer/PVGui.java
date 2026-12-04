@@ -17,7 +17,8 @@ import com.roxiun.mellow.stats.bedwars.BedwarsMode;
 import com.roxiun.mellow.feature.profileviewer.model.PvSourceData;
 import com.roxiun.mellow.util.ChatUtils;
 import com.roxiun.mellow.util.UUIDUtils;
-import com.roxiun.mellow.util.formatting.BedwarsStarFormatter;
+import com.roxiun.mellow.stats.StatTextColors;
+import com.roxiun.mellow.util.formatting.FormattingUtils;
 import java.awt.Desktop;
 import java.awt.Toolkit;
 import java.awt.datatransfer.StringSelection;
@@ -299,8 +300,8 @@ public class PVGui extends GuiScreen {
             MIN_CENTERED_TEXT_SCALE
         );
 
-        String currentStar = BedwarsStarFormatter.format(Math.max(0, stats.level));
-        String nextStar = BedwarsStarFormatter.format(Math.max(0, stats.level + 1));
+        String currentStar = FormattingUtils.formatBedwarsStars(Math.max(0, stats.level));
+        String nextStar = FormattingUtils.formatBedwarsStars(Math.max(0, stats.level + 1));
         int bedwarsExp = sourceData.getBedwarsExperience();
         int currentExp = PvExperience.getCurrentExperienceInLevel(bedwarsExp);
         int requiredExp = PvExperience.getExperienceRequiredForCurrentLevel(bedwarsExp);
@@ -410,10 +411,10 @@ public class PVGui extends GuiScreen {
         left.add("§9" + commas(s.tokens) + " §fTokens");
         left.add("§9" + commas(s.slumberTickets) + " §fTickets");
         left.add("");
-        left.add("§a" + commas(s.wins) + " §fWins");
+        left.add(StatTextColors.COUNT + commas(s.wins) + " §fWins");
         left.add("§a" + commas(s.kills) + " §fKills");
-        left.add("§a" + commas(s.finalKills) + " §fFinal Kills");
-        left.add("§a" + commas(s.beds) + " §fBeds Broken");
+        left.add(StatTextColors.COUNT + commas(s.finalKills) + " §fFinal Kills");
+        left.add(StatTextColors.COUNT + commas(s.beds) + " §fBeds Broken");
         left.add("");
         left.add("§e" + d2(s.killsPerGame) + " §fKills/Game");
         left.add("§b" + d2(s.killsPerStar) + " §fKills/Star");
@@ -434,9 +435,9 @@ public class PVGui extends GuiScreen {
         right.add("§9" + d1(s.winRatePercent) + "% §fWin Rate");
         right.add("§9" + commas(s.skillIndex) + " §fSkill Index");
         right.add("");
-        right.add("§d" + d2(s.wlr) + " §fWLR");
+        right.add(StatTextColors.wlr(s.wlr) + d2(s.wlr) + " §fWLR");
         right.add("§d" + d2(s.kdr) + " §fKDR");
-        right.add("§d" + d2(s.fkdr) + " §fFKDR");
+        right.add(StatTextColors.fkdr(s.fkdr) + d2(s.fkdr) + " §fFKDR");
         right.add("§d" + d2(s.bblr) + " §fBBLR");
         right.add("");
         right.add("§e" + d2(s.bedsPerGame) + " §fBeds/Game");

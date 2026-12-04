@@ -1,5 +1,7 @@
 package com.roxiun.mellow.stats.tntgames.tntrun;
 
+import com.roxiun.mellow.stats.StatTextColors;
+
 import java.text.DecimalFormat;
 
 public class TntRunPlayer {
@@ -79,26 +81,7 @@ public class TntRunPlayer {
     }
 
     public String getWinsColor() {
-        if (wins >= 10000) {
-            return "§5";
-        } else if (wins >= 5000) {
-            return "§d";
-        } else if (wins >= 2500) {
-            return "§4";
-        } else if (wins >= 1000) {
-            return "§c";
-        } else if (wins >= 500) {
-            return "§6";
-        } else if (wins >= 250) {
-            return "§e";
-        } else if (wins >= 100) {
-            return "§2";
-        } else if (wins >= 25) {
-            return "§a";
-        } else if (wins >= 5) {
-            return "§f";
-        }
-        return "§7";
+        return StatTextColors.COUNT;
     }
 
     public String getDeathsColor() {

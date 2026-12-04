@@ -43,7 +43,7 @@ public final class TabHealthValueResolver {
         if (hp == null) {
             return UNKNOWN_HP;
         }
-        return colorize(hp);
+        return com.roxiun.mellow.stats.StatTextColors.COUNT + hp;
     }
 
     private static Integer resolveHealth(
@@ -130,16 +130,4 @@ public final class TabHealthValueResolver {
         return null;
     }
 
-    private static String colorize(int hp) {
-        if (hp >= 16) {
-            return "§a" + hp;
-        }
-        if (hp >= 11) {
-            return "§e" + hp;
-        }
-        if (hp >= 6) {
-            return "§6" + hp;
-        }
-        return "§c" + hp;
-    }
 }

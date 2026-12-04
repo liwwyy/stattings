@@ -73,7 +73,7 @@ public final class PikaNetwork {
             joined = now;
         }
         String title = ScoreboardUtils.getSidebarTitle(true);
-        List<String> lines = ScoreboardUtils.getSidebarLines(true);
+        List<String> lines = ScoreboardUtils.getSidebarLines(true, false);
         boolean spectator = mc.thePlayer.isSpectator() || spectatorSidebar(title, lines);
         boolean recentStart = lastMatchSignal > 0 && now - lastMatchSignal <= SIDEBAR_TRANSITION_MS;
         boolean recentBedWars = lastBedWarsSidebar > 0 && now - lastBedWarsSidebar <= SIDEBAR_TRANSITION_MS;
@@ -124,12 +124,9 @@ public final class PikaNetwork {
         return clean.contains("pikanetwork") || clean.contains("lobby") || clean.contains("bedwars");
     }
 
-    private static final Pattern TEAM_LINE = Pattern.compile(
-        "^\\s*(?:[rbygawps]\\s+)?(?:red|blue|green|yellow|aqua|white|pink|gray|grey)(?:\\s+team)?"
-            + "\\s*(?::|[-–»►✓✔✗✘✖✕✦✅❌]|[0-9]).*$");
-    private static final Pattern MATCH_EVENT = Pattern.compile(
-        "^\\s*(?:next (?:event|upgrade)|game ends?|diamond (?:ii|iii)|emerald (?:ii|iii)|bed (?:destruction|destroy)|sudden death)"
-            + "\\s*[:»►-].*$");
+    private static final Pattern RED_TEAM = Pattern.compile(
+        "(?i)(?<![\\p{L}\\p{N}_])red(?![\\p{L}\\p{N}_])");
+    private static final Pattern SCOREBOARD_FORMATTING = Pattern.compile("(?i)§[0-9a-fk-orx]|[\\p{Cf}]");
     private static final Pattern MATCH_START = Pattern.compile(
         "^(?:bedwars\\s*►\\s*you are now in team (?:red|blue|green|yellow|aqua|white|pink|gr[ae]y)[.!]?|"
             + "good\\s*luck with your bed\\s*wars game[.!]?)$");
@@ -144,7 +141,7 @@ public final class PikaNetwork {
             bedWars |= isBedWarsText(text);
             map |= text.startsWith("map:");
             ready |= text.startsWith("starting in") || text.contains("waiting for players");
-            live |= TEAM_LINE.matcher(text).matches() || MATCH_EVENT.matcher(text).matches();
+            live |= RED_TEAM.matcher(text).find();
         }
         return !bedWars ? OUTSIDE : live ? LIVE : map || ready ? WAITING : OUTSIDE;
     }
@@ -233,6 +230,8 @@ public final class PikaNetwork {
                 captured = true;
             }
         }
+        if (captured)
+            com.roxiun.mellow.util.ChatUtils.sendMessage("§bPikaNetwork §aAPI key received.");
         return captured;
     }
 
@@ -297,6 +296,6 @@ public final class PikaNetwork {
     }
 
     static String plain(String text) {
-        return text == null ? "" : text.replaceAll("(?i)§[0-9a-fk-or]", "").toLowerCase(Locale.ROOT);
+        return text == null ? "" : SCOREBOARD_FORMATTING.matcher(text).replaceAll("").toLowerCase(Locale.ROOT);
     }
 }

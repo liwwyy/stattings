@@ -26,7 +26,7 @@ public class RenderNametagColorMixin {
 
     //? if ornithe {
     @Unique private static final String[] mellow$PIKA_STATS =
-        {"", "fkdr", "stars", "wlr", "winstreak", "finals", "wins", "beds"};
+        {"", "fkdr", "stars", "wlr", "winstreak", "nametag_finals", "nametag_wins", "nametag_beds"};
 
     @WrapMethod(method = "renderLivingLabel")
     private void mellow$renderPikaStat(Entity entity, String label, double x, double y, double z, int maxDistance,

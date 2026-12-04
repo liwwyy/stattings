@@ -268,11 +268,11 @@ final class TabIntegrationSmokeTest {
                 check(TabHealthValueResolver.isHealthObjective(health), "Health label was not recognised: " + title);
             }
             health.setDisplayName("§c❤");
-            check(TabHealthValueResolver.getFormattedHealth(mc, player).equals("§610"),
+            check(TabHealthValueResolver.getFormattedHealth(mc, player).equals("§710"),
                 "Missing server score did not fall back to entity health plus absorption");
             mc.ingameGUI.getTabList().renderPlayerlist(new ScaledResolution(mc).getScaledWidth(), board, health);
             check(board.getSortedScores(health).isEmpty(), "Rendering missing health created a score");
-            check(TabHealthValueResolver.getFormattedHealth(mc, player).equals("§610"),
+            check(TabHealthValueResolver.getFormattedHealth(mc, player).equals("§710"),
                 "Native sizing created a zero that masked entity health");
 //? if ornithe {
             var score = board.getValueFromObjective(player.getGameProfile().getName(), health);
@@ -280,20 +280,20 @@ final class TabIntegrationSmokeTest {
 /*            Score score = board.getValueFromObjective(player.getGameProfile().getName(), health);
 *///?}
             score.setScorePoints(14);
-            check(TabHealthValueResolver.getFormattedHealth(mc, player).equals("§e14"),
+            check(TabHealthValueResolver.getFormattedHealth(mc, player).equals("§714"),
                 "Server health did not take precedence over entity health");
             check(VanillaHudTabIntegration.measureCurrent().objectiveWidth() == 0, "Numeric health duplicated HP");
             score.setScorePoints(0);
-            check(TabHealthValueResolver.getFormattedHealth(mc, player).equals("§c0"), "Zero health incorrectly used fallback");
+            check(TabHealthValueResolver.getFormattedHealth(mc, player).equals("§70"), "Zero health incorrectly used fallback");
             mc.theWorld.playerEntities.remove(entity);
             score.setScorePoints(17);
-            check(TabHealthValueResolver.getFormattedHealth(mc, player).equals("§a17"), "Distant player lost server health");
+            check(TabHealthValueResolver.getFormattedHealth(mc, player).equals("§717"), "Distant player lost server health");
             health.setDisplayName("Kills");
             check(!TabHealthValueResolver.isHealthObjective(health), "Unrelated score treated as health");
             check(TabHealthValueResolver.getFormattedHealth(mc, player).equals("§7--"), "Stale score reused as health");
             check(VanillaHudTabIntegration.measureCurrent().objectiveWidth() > 0, "Unrelated scoreboard column was hidden");
             mc.theWorld.playerEntities.add(entity);
-            check(TabHealthValueResolver.getFormattedHealth(mc, player).equals("§610"), "Non-health score blocked entity fallback");
+            check(TabHealthValueResolver.getFormattedHealth(mc, player).equals("§710"), "Non-health score blocked entity fallback");
             health.setDisplayName("§c❤");
 //? if ornithe {
             Mellow.config.bedwarsStatOrder = new String[]{"Name"};

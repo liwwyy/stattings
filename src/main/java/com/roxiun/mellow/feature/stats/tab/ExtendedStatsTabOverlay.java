@@ -852,7 +852,7 @@ public class ExtendedStatsTabOverlay extends Gui {
             return pika ? "" : buildTagsColumnValue(info, stats);
         }
         if (ExtendedTabStatsColumns.isPingColumn(scope, column)) {
-            return pika ? Integer.toString(info.getResponseTime()) : buildPingColumnValue(info);
+            return buildPingColumnValue(info);
         }
 
         String[] tabData = PlayerUtils.getTabDisplayName2(playerName);
@@ -1033,20 +1033,7 @@ public class ExtendedStatsTabOverlay extends Gui {
             return "";
         }
 
-        int ping = info.getResponseTime();
-        if (ping <= 1 || ping >= 999) {
-            return "§7?";
-        }
-        if (ping < 50) {
-            return "§a" + ping;
-        }
-        if (ping < 100) {
-            return "§e" + ping;
-        }
-        if (ping < 200) {
-            return "§6" + ping;
-        }
-        return "§c" + ping;
+        return com.roxiun.mellow.stats.StatTextColors.ping(info.getResponseTime());
     }
 
     private String buildBedwarsWinstreakValue(

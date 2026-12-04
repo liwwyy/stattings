@@ -4,6 +4,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.roxiun.mellow.data.TabStats;
+import com.roxiun.mellow.stats.StatTextColors;
 import java.io.IOException;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
@@ -173,11 +174,20 @@ final class PikaStats {
             name, null, finals == null || finalDeaths == null ? 0 : finals / (double) Math.max(1, finalDeaths),
             zero(highestStreak), zero(finals), zero(finalDeaths), zero(wins), zero(losses), zero(beds), 0, zero(finals));
         TabStats formatted = com.roxiun.mellow.stats.GameRegistry.BEDWARS.tabStats(numbers);
-        if (level != null) values.put("stars", level.toString());
-        if (wins != null) values.put("wins", formatted.value("wins"));
-        if (finals != null) values.put("finals", formatted.value("finals"));
+        if (level != null) values.put("stars", StatTextColors.level(level) + level);
+        if (wins != null) {
+            values.put("wins", formatted.value("wins"));
+            values.put("nametag_wins", StatTextColors.nametagWins(wins) + wins);
+        }
+        if (finals != null) {
+            values.put("finals", formatted.value("finals"));
+            values.put("nametag_finals", StatTextColors.nametagFinals(finals) + finals);
+        }
         if (highestStreak != null) values.put("winstreak", formatted.value("winstreak"));
-        if (beds != null) values.put("beds", formatted.value("beds"));
+        if (beds != null) {
+            values.put("beds", formatted.value("beds"));
+            values.put("nametag_beds", StatTextColors.nametagBeds(beds) + beds);
+        }
         if (finals != null && finalDeaths != null) values.put("fkdr", formatted.value("fkdr"));
         if (wins != null && losses != null) values.put("wlr", formatted.value("wlr"));
         if (wins == null && finals == null && beds == null && highestStreak == null) values.put("pika_status", "No stats");

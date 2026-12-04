@@ -20,9 +20,13 @@ public class PikaNetworkTest {
         assertEquals(0, PikaNetwork.bedWarsPhase("Sky Wars", Collections.singletonList("Map: Other")));
     }
 
-    @Test public void identifiesPikaTeamIndicatorsAndMatchTimers() {
-        assertEquals(2, PikaNetwork.bedWarsPhase("BedWars", Arrays.asList("§aG Green ✓", "Diamond II: 2:13")));
-        assertEquals(2, PikaNetwork.bedWarsPhase("BED WARS", Collections.singletonList("§cRed ✗")));
+    @Test public void detectsStandaloneRedRegardlessOfSidebarFormatting() {
+        assertEquals(2, PikaNetwork.bedWarsPhase("BedWars", Arrays.asList("Map: Glacier", "§7✓ §cR§le§rd §f❤")));
+        assertEquals(2, PikaNetwork.bedWarsPhase("BED WARS", Collections.singletonList("✦ [RED] ✗")));
+        assertEquals(2, PikaNetwork.bedWarsPhase("Bed Wars", Collections.singletonList("§x§F§F§0§0§0§0Red")));
+        assertEquals(1, PikaNetwork.bedWarsPhase("BedWars", Arrays.asList("Map: Glacier", "Sponsored by Pika")));
+        assertEquals(0, PikaNetwork.bedWarsPhase("BedWars", Arrays.asList("Green ✓", "Diamond II: 2:13")));
+        assertEquals(0, PikaNetwork.bedWarsPhase("Sky Wars", Collections.singletonList("Red ✗")));
     }
 
     @Test public void keepsTheTabAcrossTheMatchStartFromTheClientLog() {

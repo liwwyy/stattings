@@ -2,6 +2,7 @@ package com.roxiun.mellow.util.formatting;
 
 import com.roxiun.mellow.api.xadia.XadiaTag;
 import com.roxiun.mellow.api.coral.CoralTag;
+import com.roxiun.mellow.stats.StatTextColors;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -15,34 +16,7 @@ public class FormattingUtils {
     }
 
     public static String formatBedwarsWinstreakWithColor(int winstreak) {
-        if (winstreak < 5) {
-            return "§7" + winstreak;
-        }
-        if (winstreak < 15) {
-            return "§e" + winstreak;
-        }
-        if (winstreak < 25) {
-            return "§6" + winstreak;
-        }
-        if (winstreak < 40) {
-            return "§c" + winstreak;
-        }
-        if (winstreak < 50) {
-            return "§4" + winstreak;
-        }
-        if (winstreak < 75) {
-            return "§a" + winstreak;
-        }
-        if (winstreak < 100) {
-            return "§2" + winstreak;
-        }
-        if (winstreak < 250) {
-            return "§b" + winstreak;
-        }
-        if (winstreak < 500) {
-            return "§3" + winstreak;
-        }
-        return "§d" + winstreak;
+        return StatTextColors.streak(winstreak) + winstreak;
     }
 
     public static boolean isHiddenOrEmptyWinstreakDisplay(String value) {
@@ -219,10 +193,14 @@ public class FormattingUtils {
 
     public static String formatStars(String text) {
         try {
-            return BedwarsStarFormatter.format(Integer.parseInt(text));
+            return formatBedwarsStars(Integer.parseInt(text));
         } catch (NumberFormatException e) {
             return "§7[0✫]";
         }
+    }
+
+    public static String formatBedwarsStars(int level) {
+        return StatTextColors.level(level) + BedwarsStarFormatter.format(level).replaceAll("§.", "");
     }
 
     public static String formatRank(String rank) {

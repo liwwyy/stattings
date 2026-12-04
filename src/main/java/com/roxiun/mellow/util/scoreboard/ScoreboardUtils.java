@@ -46,6 +46,10 @@ public final class ScoreboardUtils {
     }
 
     public static List<String> getSidebarLines(boolean preferTeamSidebar) {
+        return getSidebarLines(preferTeamSidebar, true);
+    }
+
+    public static List<String> getSidebarLines(boolean preferTeamSidebar, boolean visibleOnly) {
         Minecraft mc = Minecraft.getMinecraft();
         if (mc == null || mc.theWorld == null) {
             return Collections.emptyList();
@@ -74,7 +78,7 @@ public final class ScoreboardUtils {
             filtered.add(score);
         }
 
-        if (filtered.size() > 15) {
+        if (visibleOnly && filtered.size() > 15) {
             filtered = filtered.subList(filtered.size() - 15, filtered.size());
         }
 

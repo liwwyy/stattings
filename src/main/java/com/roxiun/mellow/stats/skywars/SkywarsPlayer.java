@@ -1,5 +1,7 @@
 package com.roxiun.mellow.stats.skywars;
 
+import com.roxiun.mellow.stats.StatTextColors;
+
 import java.text.DecimalFormat;
 
 public class SkywarsPlayer {
@@ -48,13 +50,13 @@ public class SkywarsPlayer {
     }
 
     public String getLevelFormatted() {
-        return levelFormatted == null ? "§70" : levelFormatted;
+        return levelFormatted == null ? "§70" : StatTextColors.level(level) + levelFormatted.replaceAll("§.", "");
     }
 
     public String getLevelFormattedWithBrackets() {
         return levelFormattedWithBrackets == null
             ? "§7[§70✯§7]"
-            : levelFormattedWithBrackets;
+            : StatTextColors.level(level) + levelFormattedWithBrackets.replaceAll("§.", "");
     }
 
     public double getKdr() {
@@ -113,48 +115,11 @@ public class SkywarsPlayer {
     }
 
     public String getWlrColor() {
-        double wlr = getWlr();
-        if (wlr >= 10) {
-            return "§5";
-        } else if (wlr >= 7) {
-            return "§d";
-        } else if (wlr >= 5) {
-            return "§4";
-        } else if (wlr >= 3) {
-            return "§c";
-        } else if (wlr >= 2) {
-            return "§6";
-        } else if (wlr >= 1.2) {
-            return "§e";
-        } else if (wlr >= 0.8) {
-            return "§a";
-        } else if (wlr >= 0.4) {
-            return "§f";
-        }
-        return "§7";
+        return StatTextColors.wlr(getWlr());
     }
 
     public String getWinsColor() {
-        if (wins >= 10000) {
-            return "§5";
-        } else if (wins >= 5000) {
-            return "§d";
-        } else if (wins >= 2500) {
-            return "§4";
-        } else if (wins >= 1000) {
-            return "§c";
-        } else if (wins >= 500) {
-            return "§6";
-        } else if (wins >= 250) {
-            return "§e";
-        } else if (wins >= 100) {
-            return "§2";
-        } else if (wins >= 25) {
-            return "§a";
-        } else if (wins >= 5) {
-            return "§f";
-        }
-        return "§7";
+        return StatTextColors.COUNT;
     }
 
     public String getKillsColor() {
