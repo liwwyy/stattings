@@ -229,7 +229,7 @@ final class PikaStats {
         }
     }
 
-    private static long retryAfter(String value, long now) {
+    static long retryAfter(String value, long now) {
         if (value != null) {
             try {
                 return Math.max(1000, Math.multiplyExact(Long.parseLong(value.trim()), 1000));

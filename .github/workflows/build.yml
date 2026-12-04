@@ -59,4 +59,4 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: |
           (cd dist && sha256sum --check SHA256SUMS)
-          gh release create "$TAG" dist/* --verify-tag --title "Stattings $TAG" --notes 'Minecraft 1.8.9 on Ornithe with OneConfig 1.6.1 or newer. Replace your existing Mellow jar to reuse its saved settings. Stattings is maintained by liwwyy and is based on Mellow by Roxiun, with original project credits to Melissa (melissalmao) and Fontaine by xanning. See the repository README for full credits.'
+          gh release create "$TAG" dist/* --verify-tag --title "Stattings $TAG" --notes 'Minecraft 1.8.9 on Ornithe with OneConfig 1.6.1 or newer. Replace your existing Mellow jar to reuse its saved settings. If you use PolyPlus, use version 1.4.0 or newer. Stattings is maintained by liwwyy and is based on Mellow by Roxiun, with original project credits to Melissa (melissalmao) and Fontaine by xanning. See the repository README for full credits.'

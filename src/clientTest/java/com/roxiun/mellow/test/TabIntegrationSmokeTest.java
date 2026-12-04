@@ -146,6 +146,7 @@ final class TabIntegrationSmokeTest {
             int savedHeaders = Mellow.config.extendedTabStatsHeaders;
             try {
                 int normalHeight = 0;
+                int normalVisibleCount = 0;
                 for (int mode = 0; mode < 3; mode++) {
 //? if ornithe {
                     Mellow.config.getTree().getProp("extendedTabStatsHeaders").setAs(mode);
@@ -154,9 +155,16 @@ final class TabIntegrationSmokeTest {
 /*                    Mellow.config.extendedTabStatsHeaders = mode;
                     ExtendedStatsTabOverlay.Layout headerLayout = VanillaHudTabIntegration.measureCurrent();
 *///?}
-                    if (mode == 1) normalHeight = headerLayout.bodyHeight();
-                    if (mode == 2) check(headerLayout.headerHeight() == 0 && headerLayout.bodyHeight() <= normalHeight,
-                        "Hidden headings still reserved a header row");
+                    if (mode == 1) {
+                        normalHeight = headerLayout.bodyHeight();
+                        normalVisibleCount = headerLayout.visibleCount();
+                    }
+                    if (mode == 2) {
+                        check(headerLayout.headerHeight() == 0, "Hidden headings still reserved a header row");
+                        // Freed space can fit additional players, so compare body heights only at the same row count.
+                        check(headerLayout.visibleCount() > normalVisibleCount || headerLayout.bodyHeight() <= normalHeight,
+                            "Hiding headings increased the height without showing more players");
+                    }
                     render(mc, tab, board, objective, "tab-headers-" + mode + ".png");
                 }
             } finally {
