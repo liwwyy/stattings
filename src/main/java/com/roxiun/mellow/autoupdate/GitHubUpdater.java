@@ -28,35 +28,34 @@ import okhttp3.OkHttpClient;
 import okhttp3.Request;
 import okhttp3.Response;
 
-public final class ModrinthUpdater {
+public final class GitHubUpdater {
 
-    private static final String MODRINTH_API_URL =
-        "https://api.modrinth.com/v2/project/statsify/version";
-    private static final String MODRINTH_PROJECT_URL =
-        "https://modrinth.com/mod/statsify";
+    private static final String RELEASE_API_URL =
+        "https://api.github.com/repos/liwwyy/stattings/releases";
+    private static final String RELEASES_PAGE =
+        "https://github.com/liwwyy/stattings/releases";
     private static final String TARGET_GAME_VERSION = "1.8.9";
     //? if ornithe {
     private static final String TARGET_LOADER = "ornithe";
     //?} else {
     /*private static final String TARGET_LOADER = "forge";
     *///?}
-    private static final String RELEASE_TYPE = "release";
     private static final int CHANGELOG_PREVIEW_MAX = 180;
 
     private static final OkHttpClient HTTP_CLIENT = new OkHttpClient();
     private static final AtomicBoolean INITIALIZED = new AtomicBoolean(false);
-    private static final ModrinthUpdater INSTANCE = new ModrinthUpdater();
+    private static final GitHubUpdater INSTANCE = new GitHubUpdater();
 
     private static volatile boolean isOutdated = false;
     private static volatile boolean hasPromptedThisLaunch = false;
     private static volatile String latestVersion = "";
-    private static volatile String downloadUrl = MODRINTH_PROJECT_URL;
+    private static volatile String downloadUrl = RELEASES_PAGE;
     private static volatile String changelog = "";
 
-    private ModrinthUpdater() {}
+    private GitHubUpdater() {}
 
     public static void init(MellowOneConfig config) {
-        if (config == null || !config.autoUpdateCheck) {
+        if (!Mellow.isEnabled() || config == null || !config.autoUpdateCheck) {
             return;
         }
         if (!INITIALIZED.compareAndSet(false, true)) {
@@ -73,7 +72,7 @@ public final class ModrinthUpdater {
 
     private static void checkForUpdates() {
         Request request = new Request.Builder()
-            .url(MODRINTH_API_URL)
+            .url(RELEASE_API_URL)
             .header("User-Agent", "Mellow/" + Mellow.VERSION)
             .build();
 
@@ -83,7 +82,7 @@ public final class ModrinthUpdater {
                 new Callback() {
                     @Override
                     public void onFailure(Call call, IOException e) {
-                        logDebug("Modrinth update check failed.", e);
+                        logDebug("GitHub update check failed.", e);
                     }
 
                     @Override
@@ -115,7 +114,7 @@ public final class ModrinthUpdater {
 
                             String remoteVersion = getString(
                                 compatibleVersion,
-                                "version_number"
+                                "tag_name"
                             );
                             if (remoteVersion.isEmpty()) {
                                 return;
@@ -123,84 +122,53 @@ public final class ModrinthUpdater {
                             if (
                                 !isRemoteVersionNewer(
                                     Mellow.VERSION,
-                                    remoteVersion
+                                    remoteVersion.startsWith("v") ? remoteVersion.substring(1) : remoteVersion
                                 )
                             ) {
                                 return;
                             }
 
-                            latestVersion = remoteVersion;
+                            latestVersion = remoteVersion.startsWith("v") ? remoteVersion.substring(1) : remoteVersion;
                             changelog = getString(
                                 compatibleVersion,
-                                "changelog"
+                                "body"
                             );
                             downloadUrl = getDownloadUrl(compatibleVersion);
                             hasPromptedThisLaunch = false;
                             isOutdated = true;
                         } catch (Exception e) {
-                            logDebug("Failed to parse Modrinth versions.", e);
+                            logDebug("Failed to parse GitHub releases.", e);
                         }
                     }
                 }
             );
     }
 
-    private static JsonObject findLatestCompatibleVersion(JsonArray versions) {
-        for (JsonElement element : versions) {
-            if (element == null || !element.isJsonObject()) {
-                continue;
+    static JsonObject findLatestCompatibleVersion(JsonArray releases) {
+        JsonObject latest = null;
+        for (JsonElement entry : releases) {
+            if (!entry.isJsonObject()) continue;
+            JsonObject release = entry.getAsJsonObject();
+            if ("true".equals(getString(release, "draft")) || "true".equals(getString(release, "prerelease"))) continue;
+            String tag = getString(release, "tag_name");
+            String version = tag.startsWith("v") ? tag.substring(1) : tag;
+            if (parseNumericVersion(version) == null || !release.has("assets") || !release.get("assets").isJsonArray()) continue;
+            String jar = "Stattings-" + TARGET_GAME_VERSION + "-" + TARGET_LOADER + "-" + version + ".jar";
+            boolean hasJar = false;
+            for (JsonElement asset : release.getAsJsonArray("assets")) {
+                if (asset.isJsonObject() && jar.equals(getString(asset.getAsJsonObject(), "name"))) {
+                    hasJar = true;
+                    break;
+                }
             }
-
-            JsonObject version = element.getAsJsonObject();
-            if (!RELEASE_TYPE.equalsIgnoreCase(getString(version, "version_type"))) {
-                continue;
-            }
-            if (!containsValue(version, "game_versions", TARGET_GAME_VERSION)) {
-                continue;
-            }
-            if (!containsValue(version, "loaders", TARGET_LOADER)) {
-                continue;
-            }
-
-            return version;
+            if (hasJar && (latest == null || isRemoteVersionNewer(getString(latest, "tag_name").replaceFirst("^v", ""), version))) latest = release;
         }
-        return null;
+        return latest;
     }
 
-    private static boolean containsValue(
-        JsonObject object,
-        String key,
-        String expected
-    ) {
-        if (
-            object == null ||
-            key == null ||
-            expected == null ||
-            !object.has(key) ||
-            !object.get(key).isJsonArray()
-        ) {
-            return false;
-        }
-
-        JsonArray array = object.getAsJsonArray(key);
-        for (JsonElement element : array) {
-            if (element == null || element.isJsonNull()) {
-                continue;
-            }
-            String value = element.getAsString();
-            if (expected.equalsIgnoreCase(value)) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    private static String getDownloadUrl(JsonObject version) {
-        String versionId = getString(version, "id");
-        if (!versionId.isEmpty()) {
-            return MODRINTH_PROJECT_URL + "/version/" + versionId;
-        }
-        return MODRINTH_PROJECT_URL;
+    private static String getDownloadUrl(JsonObject release) {
+        String tag = getString(release, "tag_name");
+        return tag.isEmpty() ? RELEASES_PAGE : RELEASES_PAGE + "/tag/" + tag;
     }
 
     private static String getString(JsonObject object, String key) {
@@ -282,6 +250,7 @@ public final class ModrinthUpdater {
             return;
         }
     *///?}
+        if (!Mellow.isEnabled() || !Mellow.config.autoUpdateCheck) return;
         if (!isOutdated || hasPromptedThisLaunch) {
             return;
         }
@@ -294,7 +263,7 @@ public final class ModrinthUpdater {
         hasPromptedThisLaunch = true;
 
         ChatUtils.sendMessage(
-            "§7A new version of §dMellow§7 is available: §c" +
+            "§7A new version of §dStattings§7 is available: §c" +
             Mellow.VERSION +
             " §7-> §a" +
             latestVersion

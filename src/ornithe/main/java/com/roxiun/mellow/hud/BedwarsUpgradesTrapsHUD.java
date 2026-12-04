@@ -27,7 +27,7 @@ public class BedwarsUpgradesTrapsHUD extends MellowTextHud {
         return line.contains("Upgrades:") || line.contains("Traps:");
     }
 
-    @Override public boolean shouldShow() { return HypixelFeatures.getInstance().isInBedwarsMatch(); }
+    @Override public boolean shouldShow() { return com.roxiun.mellow.Mellow.isEnabled() && HypixelFeatures.getInstance().isInBedwarsMatch(); }
 
     protected void getLines(List<String> lines, boolean example) {
         lines.clear();

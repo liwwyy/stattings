@@ -54,6 +54,11 @@ public final class ClientCommands {
 
     private static int execute(ICommand command, ICommandSender sender, String[] args) {
         if (sender == null) return 0;
+        if (com.roxiun.mellow.Mellow.config != null && !com.roxiun.mellow.Mellow.isEnabled()
+            && !(command instanceof com.roxiun.mellow.commands.MellowCommand)) {
+            sender.addChatMessage(new ChatComponentText("§7Stattings is disabled. Open OneConfig to enable it."));
+            return 0;
+        }
         try {
             command.processCommand(sender, args);
             return 1;

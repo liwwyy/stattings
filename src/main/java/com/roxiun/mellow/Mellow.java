@@ -17,7 +17,7 @@ import com.roxiun.mellow.api.hypixel.provider.NadeshikoApi;
 import com.roxiun.mellow.api.hypixel.provider.ProviderManager;
 import com.roxiun.mellow.api.hypixel.provider.StatsProvider;
 import com.roxiun.mellow.api.coral.CoralApi;
-import com.roxiun.mellow.autoupdate.ModrinthUpdater;
+import com.roxiun.mellow.autoupdate.GitHubUpdater;
 import com.roxiun.mellow.cache.PlayerCache;
 import com.roxiun.mellow.commands.*;
 import com.roxiun.mellow.config.MellowOneConfig;
@@ -77,7 +77,11 @@ public class Mellow {
     public static PartyBlacklistWarningService partyBlacklistWarningService;
 
     public static final String MODID = "mellow";
-    public static final String NAME = "Mellow";
+    public static final String NAME = "Stattings";
+
+    public static boolean isEnabled() {
+        return config != null && config.enabled;
+    }
     //? if ornithe {
     public static final String VERSION = net.fabricmc.loader.api.FabricLoader.getInstance().getModContainer(MODID).map(mod -> mod.getMetadata().getVersion().getFriendlyString()).orElse("development");
     //?} else {
@@ -131,7 +135,7 @@ public class Mellow {
             com.roxiun.mellow.platform.PolyHitboxIntegration.register();
         }
         //?}
-        ModrinthUpdater.init(config);
+        GitHubUpdater.init(config);
         ProviderHealthWarningService.init(config);
 
         HypixelFeatures.getInstance().initialize();

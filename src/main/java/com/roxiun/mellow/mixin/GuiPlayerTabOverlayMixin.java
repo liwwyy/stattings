@@ -32,10 +32,10 @@ public class GuiPlayerTabOverlayMixin {
         CallbackInfoReturnable<String> cir
     ) {
         //? if ornithe {
-        if (Mellow.config == null || !Mellow.config.tabStats ||
+        if (!Mellow.isEnabled() || !Mellow.config.tabStats ||
             com.roxiun.mellow.feature.stats.tab.VanillaHudTabIntegration.active()) {
         //?} else {
-        /*if (Mellow.config == null || !Mellow.config.tabStats
+        /*if (!Mellow.isEnabled() || !Mellow.config.tabStats
             || com.roxiun.mellow.feature.stats.tab.VanillaHudTabIntegration.active()) {
         *///?}
             return;
@@ -46,6 +46,17 @@ public class GuiPlayerTabOverlayMixin {
             return;
         }
 
+        //? if ornithe {
+        com.roxiun.mellow.api.pika.PikaNetwork pika = com.roxiun.mellow.api.pika.PikaNetwork.INSTANCE;
+        if (pika.active()) {
+            TabStats result = pika.tab(playerName);
+            String name = result == null ? cir.getReturnValue()
+                : handlePlayerWithStats(networkPlayerInfoIn, playerName, result, StatScope.BEDWARS, null);
+            if (name == null || name.isEmpty()) name = cir.getReturnValue();
+            cir.setReturnValue(com.roxiun.mellow.feature.stats.tab.TabSocial.decorate(pika.decorateTabName(name, playerName), networkPlayerInfoIn));
+            return;
+        }
+        //?}
         StatScope scope = resolveTabStatScope();
         if (scope == null) return;
         boolean isNicked =
@@ -122,6 +133,7 @@ public class GuiPlayerTabOverlayMixin {
         }
 
         newDisplayName = appendListTags(newDisplayName, playerUUID);
+        newDisplayName = com.roxiun.mellow.feature.stats.tab.TabSocial.decorate(newDisplayName, networkPlayerInfoIn);
 
         if (!originalDisplayName.equals(newDisplayName)) {
             cir.setReturnValue(newDisplayName);
@@ -363,6 +375,7 @@ public class GuiPlayerTabOverlayMixin {
         StatDefinition stat = ExtendedTabStatsColumns.definition(scope, statIndex);
         if (stat == null) return null;
         String value = stat.value(stats);
+        boolean pika = com.roxiun.mellow.api.pika.PikaNetwork.INSTANCE.active();
         switch (stat.style()) {
             case TEAM: return new String[] { team, "false" };
             case NAME:
@@ -370,9 +383,9 @@ public class GuiPlayerTabOverlayMixin {
                 return new String[] { com.roxiun.mellow.feature.stats.tab.TabNameFormatter.format(
                     playerInfo, team, stats == null ? null : stats.getFormattedNameWithRank(),
                     HypixelFeatures.getInstance().getGameSnapshot(), Mellow.config.showRanksInGameTabStats,
-                    Mellow.nickUtils != null && Mellow.nickUtils.isNicked(name)), "false" };
+                    !pika && Mellow.nickUtils != null && Mellow.nickUtils.isNicked(name)), "false" };
             case BEDWARS_STARS: case BADGE: case TITLE:
-                boolean nicked = Mellow.nickUtils != null && Mellow.nickUtils.isNicked(name);
+                boolean nicked = !pika && Mellow.nickUtils != null && Mellow.nickUtils.isNicked(name);
                 if (nicked && (value == null || value.isEmpty())) {
                     return new String[] { Mellow.config.showNickWithBrackets ? "§5[§lNICK§r§5]§r" : "§5§lNICK§r", "false" };
                 }

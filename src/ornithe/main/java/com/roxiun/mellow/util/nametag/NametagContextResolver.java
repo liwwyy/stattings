@@ -21,7 +21,7 @@ public final class NametagContextResolver {
     }
 
     private static RgbaColor resolveNametagColor(EntityLivingBase entity, MellowOneConfig config) {
-        if (!config.coloredNametagBackgrounds) {
+        if (!com.roxiun.mellow.Mellow.isEnabled() || !config.coloredNametagBackgrounds) {
             return null;
         }
 

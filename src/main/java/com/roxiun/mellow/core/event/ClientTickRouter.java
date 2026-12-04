@@ -14,6 +14,7 @@ public class ClientTickRouter {
 
     private final HypixelFeatures hypixelFeatures;
     private int ticks;
+    private boolean wasEnabled;
 
     public ClientTickRouter(HypixelFeatures hypixelFeatures) {
         this.hypixelFeatures = hypixelFeatures;
@@ -28,8 +29,25 @@ public class ClientTickRouter {
     public void onClientTick(TickEvent.ClientTickEvent event) {
         if (event.phase == TickEvent.Phase.START) {
     *///?}
+            //? if ornithe {
+            if (++ticks % 20 == 0 || !com.roxiun.mellow.Mellow.isEnabled())
+                com.roxiun.mellow.api.pika.PikaNetwork.INSTANCE.tick();
+            //?} else {
+            /*ticks++;
+            *///?}
+            boolean enabled = com.roxiun.mellow.Mellow.isEnabled();
+            if (!enabled) {
+                if (wasEnabled) {
+                    ReplayManager.getInstance().onModDisabled();
+                    com.roxiun.mellow.feature.stats.tab.TabSocial.reset();
+                }
+                wasEnabled = false;
+                return;
+            }
+            if (!wasEnabled) com.roxiun.mellow.autoupdate.GitHubUpdater.init(com.roxiun.mellow.Mellow.config);
+            wasEnabled = true;
             hypixelFeatures.onClientTick();
-            if (++ticks % 20 == 0) com.roxiun.mellow.util.ping.PingProviderUtils.warmTab(
+            if (ticks % 20 == 0) com.roxiun.mellow.util.ping.PingProviderUtils.warmTab(
                 hypixelFeatures.getGameSnapshot(), com.roxiun.mellow.Mellow.config);
             if (com.roxiun.mellow.Mellow.partyBlacklistWarningService != null)
                 com.roxiun.mellow.Mellow.partyBlacklistWarningService.onSnapshotUpdate(hypixelFeatures.getGameSnapshot());

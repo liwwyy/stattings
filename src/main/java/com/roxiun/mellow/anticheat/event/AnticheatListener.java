@@ -29,6 +29,7 @@ public class AnticheatListener {
     //? if ornithe {
     @Subscribe
     public void onClientTick(org.polyfrost.oneconfig.api.event.v1.events.TickEvent.Start event) {
+        if (!com.roxiun.mellow.Mellow.isEnabled()) return;
         advanceTick();
     //?} else {
     /*@SubscribeEvent
@@ -52,6 +53,7 @@ public class AnticheatListener {
     /*@SubscribeEvent
     *///?}
     public void onPlayerTick(TickEvent.PlayerTickEvent event) {
+        if (!com.roxiun.mellow.Mellow.isEnabled()) return;
         if (!Mellow.config.anticheatEnabled || !event.player.worldObj.isRemote) return;
 
         if (event.phase == TickEvent.Phase.START) {

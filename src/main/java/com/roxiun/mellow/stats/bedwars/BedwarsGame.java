@@ -27,7 +27,9 @@ public final class BedwarsGame extends GameDefinition<BedwarsPlayer> {
             StatDefinition.none(),
             StatDefinition.health(),
             StatDefinition.tags(),
-            StatDefinition.ping());
+            StatDefinition.ping(),
+            new StatDefinition("pika_rank", "RANK", "Pika Rank", 46, 90, Style.VALUE),
+            new StatDefinition("pika_guild", "GUILD", "Pika Guild", 46, 90, Style.VALUE));
     }
     @Override public GameType scoreboardType(String heading) { return heading.contains("bed wars") ? GameType.BEDWARS : null; }
     @Override public boolean matches(GameSnapshot snapshot) { return snapshot.getGameType() == GameType.BEDWARS; }

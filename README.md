@@ -1,3 +1,9 @@
+# Stattings
+
+Stattings is a drop-in replacement for Mellow on Minecraft 1.8.9 with Ornithe and OneConfig v1. It supports Hypixel and PikaNetwork BedWars. Install the [Ornithe jar](https://github.com/liwwyy/stattings/releases) in place of Mellow to keep your preferences. Use OneConfig 1.6.1 or newer.
+
+Stattings is maintained by **liwwyy**. The Pika integration uses [ChuStatsu](https://github.com/liwwyy/ChuStatsu) and [PikaNetwork’s public stats API](https://stats.pika-network.net/docs) as references. Mellow’s original project documentation and credits follow.
+
 <h1 align="center">Mellow</h1>
 <p align="center">
 <img width="1920" height="392" src="https://i.ibb.co/hRmQV02D/Ads-z.png">

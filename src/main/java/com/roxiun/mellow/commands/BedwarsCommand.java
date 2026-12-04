@@ -52,6 +52,15 @@ public class BedwarsCommand extends CommandBase {
 
     @Override
     public void processCommand(ICommandSender sender, String[] args) {
+        //? if ornithe {
+        com.roxiun.mellow.api.pika.PikaNetwork pika = com.roxiun.mellow.api.pika.PikaNetwork.INSTANCE;
+        if (pika.connected()) {
+            com.roxiun.mellow.util.ChatUtils.sendCommandMessage(sender,
+                args.length == 1 ? pika.lookupMessage(args[0]) : "§7Enter one player name. Pika mode and period are set in OneConfig.");
+            return;
+        }
+        //?}
+
         if (args.length != 1) {
             ChatUtils.sendCommandMessage(
                 sender,

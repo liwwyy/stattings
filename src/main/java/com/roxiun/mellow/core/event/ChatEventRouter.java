@@ -42,7 +42,13 @@ public class ChatEventRouter {
     /*@SubscribeEvent
     *///?}
     public void onChat(ClientChatReceivedEvent event) {
-        HypixelFeatures.getInstance().onChat(event.message.getUnformattedText());
+        if (!com.roxiun.mellow.Mellow.isEnabled()) return;
+        String text = event.message.getUnformattedText();
+        com.roxiun.mellow.feature.stats.tab.TabSocial.observe(text);
+        //? if ornithe {
+        if (com.roxiun.mellow.api.pika.PikaNetwork.INSTANCE.connected()) return;
+        //?}
+        HypixelFeatures.getInstance().onChat(text);
         numberDenicker.onChat(event);
         pregameStats.onChat(event);
 

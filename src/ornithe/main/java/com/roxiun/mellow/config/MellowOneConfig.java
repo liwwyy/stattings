@@ -18,6 +18,33 @@ import com.roxiun.mellow.hud.EmeraldCounterHUD;
 
 public class MellowOneConfig extends Config {
 
+    @org.polyfrost.oneconfig.api.config.v1.annotations.MasterToggle
+    @Switch(title = "Enabled")
+    public boolean enabled = true;
+    @org.polyfrost.oneconfig.api.config.v1.annotations.Slider(title = "Pika API Workers", category = "Stats", subcategory = "PikaNetwork", min = 1, max = 16)
+    public int pikaApiWorkers = 8;
+    @Dropdown(title = "Pika BedWars Mode", category = "Stats", subcategory = "PikaNetwork", options = {"Overall", "Solo", "Doubles", "Quads"})
+    public int pikaMode;
+    @Dropdown(title = "Pika Stats Period", category = "Stats", subcategory = "PikaNetwork", options = {"Lifetime", "Weekly", "Monthly", "Yearly"})
+    public int pikaPeriod;
+    @Switch(title = "Highlight Party and Friends", category = "Tab Stats", subcategory = "General")
+    public boolean highlightSocialPlayers = true;
+    @Switch(title = "Party and Friends First in Pregame", category = "Tab Stats", subcategory = "General")
+    public boolean socialPregameSort;
+    @Dropdown(title = "Pregame Stat Tie-Breaker", category = "Tab Stats", subcategory = "General",
+        options = {"Server Order", "FKDR", "WLR", "Stars", "Winstreak"})
+    public int socialSortStat;
+    @Switch(title = "Mark Likely Pika Groups", description = "Marks players who enter pregame together. This is an estimate.",
+        category = "Tab Stats", subcategory = "General")
+    public boolean pikaArrivalGrouping;
+    @Switch(title = "Pika Match Counters", category = "Tab Stats", subcategory = "General")
+    public boolean pikaMatchSummary;
+
+
+    @Dropdown(title = "Pika Nametag Stat", category = "Stats", subcategory = "PikaNetwork",
+        options = {"Off", "FKDR", "Level", "WLR", "Highest Winstreak", "Finals", "Wins", "Beds"})
+    public int pikaNametagStat;
+
     @Switch(title = "Auto Update Check", category = "General", subcategory = "General")
     public boolean autoUpdateCheck = true;
 
@@ -270,7 +297,7 @@ public class MellowOneConfig extends Config {
         category = "Tab Stats",
         subcategory = "Stat Order",
         checkable = true,
-        options = {"Team", "Stars", "Name", "FKDR", "Winstreak", "WLR", "BBLR", "Wins", "Beds", "Finals", "HP", "Tags", "Ping"}
+        options = {"Team", "Stars", "Name", "FKDR", "Winstreak", "WLR", "BBLR", "Wins", "Beds", "Finals", "HP", "Tags", "Ping", "Pika Rank", "Pika Guild"}
     )
     public String[] bedwarsStatOrder = {"Team", "Stars", "Name", "FKDR", "Winstreak", "HP"};
 
@@ -753,6 +780,8 @@ public class MellowOneConfig extends Config {
             "requestPopupSoundEnabled", "requestPopupPosition", "requestPopupDurationSeconds");
         dependOn("enableReplayRecording", "recordChatInReplays");
         dependOn("printStats", "tags");
+        dependOn("socialPregameSort", "socialSortStat");
+        dependOn("tabStats", "highlightSocialPlayers", "socialPregameSort", "pikaArrivalGrouping", "pikaMatchSummary");
         dependOn("tabStats", "showStarsWithBrackets", "showNickWithBrackets", "showRanksInGameTabStats",
             "extendedTabStatsView", "extendedTabStatsDoubleTapPin", "extendedTabStatsStyle", "extendedTabStatsInLobbies", "extendedTabStatsHeaders", "extendedTabStatsShowHeads",
             "extendedTabStatsTeamColumnMode", "extendedTabStatsStripCombinedTeamPadding", "highlightTaggedPlayers",

@@ -110,7 +110,7 @@ public class TabOverlayRouter {
 
     private boolean isExtendedModeActive(StatScope scope) {
         return (
-            config != null &&
+            com.roxiun.mellow.Mellow.isEnabled() &&
             config.tabStats &&
             config.extendedTabStatsView &&
             scope != null &&
@@ -210,6 +210,10 @@ public class TabOverlayRouter {
     }
 
     private long getSessionId() {
+        //? if ornithe {
+        if (com.roxiun.mellow.api.pika.PikaNetwork.INSTANCE.active())
+            return System.identityHashCode(mc.theWorld);
+        //?}
         GameSnapshot snapshot = HypixelFeatures.getInstance().getGameSnapshot();
         return snapshot == null ? Long.MIN_VALUE : snapshot.getSessionId();
     }

@@ -9,7 +9,7 @@ public class EmeraldCounterHUD extends MellowTextHud {
         setTextColor(0xff00aa00);
     }
 
-    @Override public boolean shouldShow() { return HypixelFeatures.getInstance().isInBedwarsMatch(); }
+    @Override public boolean shouldShow() { return com.roxiun.mellow.Mellow.isEnabled() && HypixelFeatures.getInstance().isInBedwarsMatch(); }
 
     @Override protected String getText() {
         HypixelFeatures features = HypixelFeatures.getInstance();

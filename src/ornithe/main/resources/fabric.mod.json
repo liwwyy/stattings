@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "mellow",
   "version": "${version}",
-  "name": "Mellow",
+  "name": "Stattings",
   "environment": "client",
   "entrypoints": {
     "client": [
@@ -19,7 +19,13 @@
     "oneconfig": ">=1.6.1",
     "pylon": ">=0.2.4"
   },
-  "description": "Hypixel stats, Bed Wars HUDs, player tags and replays for Ornithe.",
+  "description": "Hypixel stats and PikaNetwork BedWars stats for Ornithe.",
+  "authors": ["liwwyy", "Roxiun", "melissalmao"],
+  "license": "GPL-3.0",
+  "contact": {
+    "sources": "https://github.com/liwwyy/stattings",
+    "issues": "https://github.com/liwwyy/stattings/issues"
+  },
   "breaks": {
     "polyhitbox": "<1.3.1",
     "polynametag": "<1.2.1",

@@ -25,6 +25,15 @@ public final class StatsCommand extends CommandBase {
     }
     @Override public int getRequiredPermissionLevel() { return 0; }
     @Override public void processCommand(ICommandSender sender, String[] args) {
+        //? if ornithe {
+        com.roxiun.mellow.api.pika.PikaNetwork pika = com.roxiun.mellow.api.pika.PikaNetwork.INSTANCE;
+        if (pika.connected()) {
+            com.roxiun.mellow.util.ChatUtils.sendCommandMessage(sender,
+                args.length == 1 ? pika.lookupMessage(args[0]) : "§7Enter one player name. Pika mode and period are set in OneConfig.");
+            return;
+        }
+        //?}
+
         if (args.length == 0 || args.length > 3) {
             ChatUtils.sendCommandMessage(sender, "§c" + getCommandUsage(sender));
             return;

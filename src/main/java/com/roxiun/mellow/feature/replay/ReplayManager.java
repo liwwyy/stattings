@@ -67,6 +67,7 @@ public class ReplayManager {
     private ReplayManager() {}
 
     public synchronized void onGameSnapshot(GameSnapshot snapshot) {
+        if (!com.roxiun.mellow.Mellow.isEnabled()) return;
         if (snapshot == null) {
             return;
         }
@@ -108,6 +109,7 @@ public class ReplayManager {
     }
 
     public synchronized void onInboundPacket(Packet<?> packet) {
+        if (!com.roxiun.mellow.Mellow.isEnabled()) return;
         if (
             packet == null ||
             isPlaybackActive() ||
@@ -142,6 +144,7 @@ public class ReplayManager {
     }
 
     public synchronized void onChatReceived(IChatComponent component, byte type) {
+        if (!com.roxiun.mellow.Mellow.isEnabled()) return;
         if (component == null) {
             return;
         }
@@ -154,6 +157,7 @@ public class ReplayManager {
     }
 
     public synchronized void onOutboundPacket(Packet<?> packet) {
+        if (!com.roxiun.mellow.Mellow.isEnabled()) return;
         if (packet == null || isPlaybackActive() || !isRecordingEnabled()
             || (activeRecording == null && !shouldBuffer())) {
             return;
@@ -204,6 +208,13 @@ public class ReplayManager {
         if (activePlayback != null) {
             activePlayback.tick();
         }
+    }
+
+    public synchronized void onModDisabled() {
+        if (activeRecording != null) stopRecording(false);
+        if (activePlayback != null) activePlayback.stop();
+        clearPendingFrames();
+        transitionDeadline = 0;
     }
 
     public synchronized void onWorldChange() {

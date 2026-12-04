@@ -50,6 +50,34 @@ public abstract class ExtendedPlayerTabMixin {
     }
 
     //? if ornithe {
+    @com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod(method = "renderPlayerlist")
+    private void mellow$pikaMatchSummary(int width, Scoreboard scoreboard, ScoreObjective objective,
+        Operation<Void> original) {
+        com.roxiun.mellow.api.pika.PikaNetwork pika = com.roxiun.mellow.api.pika.PikaNetwork.INSTANCE;
+        if (!pika.active() || pika.waiting() || !Mellow.config.tabStats || !Mellow.config.pikaMatchSummary) {
+            original.call(width, scoreboard, objective);
+            return;
+        }
+        IChatComponent previous = footer;
+        footer = com.roxiun.mellow.feature.stats.tab.PikaMatchSummary.footer(header, footer);
+        try {
+            original.call(width, scoreboard, objective);
+        } finally {
+            footer = previous;
+        }
+    }
+
+    @WrapOperation(method = "renderPlayerlist", at = @At(value = "INVOKE",
+        target = "Lcom/google/common/collect/Ordering;sortedCopy(Ljava/lang/Iterable;)Ljava/util/List;"))
+    private java.util.List<net.minecraft.client.network.NetworkPlayerInfo> mellow$nativeRows(
+        com.google.common.collect.Ordering<net.minecraft.client.network.NetworkPlayerInfo> ordering,
+        Iterable<net.minecraft.client.network.NetworkPlayerInfo> players,
+        Operation<java.util.List<net.minecraft.client.network.NetworkPlayerInfo>> original) {
+        return com.roxiun.mellow.feature.stats.tab.TabSocial.rows(original.call(ordering, players));
+    }
+    //?}
+
+    //? if ornithe {
     // Our layout already measured the rows. Skip vanilla's redundant sizing loop,
     // which otherwise creates zero-valued scoreboard entries for missing players.
     @WrapOperation(method = "renderPlayerlist", at = @At(value = "INVOKE",

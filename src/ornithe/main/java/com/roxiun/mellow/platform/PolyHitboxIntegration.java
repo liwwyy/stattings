@@ -8,7 +8,7 @@ public final class PolyHitboxIntegration {
  public static void register() {
   HitboxColors.register((context, argb) -> {
    var config=Mellow.config;
-   if(config==null || !config.coloredHitboxes || !config.coloredHitboxesAffectPolyHitbox) return argb;
+   if(!com.roxiun.mellow.Mellow.isEnabled() || config==null || !config.coloredHitboxes || !config.coloredHitboxesAffectPolyHitbox) return argb;
    if(context.getElement()!=HitboxElement.OUTLINE && context.getElement()!=HitboxElement.SIDE) return argb;
    var color=TeamHitboxColorResolver.resolveTeamHitboxColor(context.getEntity(),config,argb>>>24);
    return color==null?argb:color.getRGB();

@@ -40,7 +40,7 @@ plugins {
 
 group = "com.roxiun"
 version = providers.gradleProperty("mod_version").get()
-base.archivesName.set("Mellow-1.8.9-ornithe")
+base.archivesName.set("Stattings-1.8.9-ornithe")
 
 repositories {
     mavenCentral()
@@ -50,7 +50,10 @@ repositories {
     maven("https://maven.ornithemc.net/releases")
     maven("https://maven.cloverclient.com/releases")
     maven("https://repo.hypixel.net/repository/Hypixel/")
-    maven("https://api.modrinth.com/maven")
+    exclusiveContent {
+        forRepository { maven("https://api.modrinth.com/maven") }
+        filter { includeGroup("maven.modrinth") }
+    }
 }
 
 ploceus { setIntermediaryGeneration(2) }
@@ -94,7 +97,7 @@ dependencies {
     modCompileOnly("maven.modrinth:hitbox:lF5nB8Es")
     modCompileOnly("maven.modrinth:polynametag:U0L3xRrU")
     modCompileOnly("maven.modrinth:vanillahud:Gpl9yiBF")
-    modRuntimeOnly("maven.modrinth:compose-multiplatform:UT20wpS8")
+    modRuntimeOnly("maven.modrinth:eHe8QhtD:UT20wpS8")
     testImplementation("junit:junit:4.13.2")
 }
 

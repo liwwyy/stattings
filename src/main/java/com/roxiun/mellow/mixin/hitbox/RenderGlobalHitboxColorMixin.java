@@ -42,6 +42,7 @@ public abstract class RenderGlobalHitboxColorMixin {
         MellowOneConfig config = Mellow.config;
         if (
             config == null ||
+            !com.roxiun.mellow.Mellow.isEnabled() ||
             !config.coloredHitboxes ||
             !config.coloredHitboxesAffectVanillaDebug
         ) {

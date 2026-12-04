@@ -21,6 +21,17 @@ import com.roxiun.mellow.hud.EmeraldCounterHUD;
 
 public class MellowOneConfig extends Config {
 
+    public boolean enabled = true;
+    public int pikaApiWorkers = 8;
+    public int pikaMode;
+    public int pikaPeriod;
+    public boolean highlightSocialPlayers = true;
+    public boolean socialPregameSort;
+    public int socialSortStat;
+    public boolean pikaArrivalGrouping;
+    public boolean pikaMatchSummary;
+
+
     @Switch(
         name = "Auto Update Check",
         category = "General",

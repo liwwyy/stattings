@@ -401,3 +401,5 @@ versions/*/logs/
 
 # Kotlin compiler session cache
 .kotlin/
+
+/pika_api_key.txt

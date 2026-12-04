@@ -12,6 +12,9 @@ public final class ExtendedTabStatsMode {
     private ExtendedTabStatsMode() {}
 
     public static StatScope resolveScope() {
+        //? if ornithe {
+        if (com.roxiun.mellow.api.pika.PikaNetwork.INSTANCE.active()) return StatScope.BEDWARS;
+        //?}
         GameSnapshot snapshot = HypixelFeatures.getInstance().getGameSnapshot();
         if (snapshot == null || !snapshot.isOnHypixel()) {
             return null;
@@ -33,7 +36,7 @@ public final class ExtendedTabStatsMode {
         }
 
         if (
-            Mellow.config == null ||
+            !Mellow.isEnabled() ||
             !Mellow.config.tabStats ||
             !Mellow.config.extendedTabStatsView
         ) {

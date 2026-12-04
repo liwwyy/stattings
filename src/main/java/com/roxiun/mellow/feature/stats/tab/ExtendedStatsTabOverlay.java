@@ -269,7 +269,7 @@ public class ExtendedStatsTabOverlay extends Gui {
         List<NetworkPlayerInfo> sorted = PLAYER_ORDERING.sortedCopy(
             netHandler.getPlayerInfoMap()
         );
-        List<NetworkPlayerInfo> filtered = sorted;
+        List<NetworkPlayerInfo> filtered = TabSocial.rows(sorted);
         if (shouldFilterObfuscatedPregameEntries()) {
             filtered = new ArrayList<>(sorted.size());
             for (NetworkPlayerInfo info : sorted) {
@@ -391,7 +391,7 @@ public class ExtendedStatsTabOverlay extends Gui {
                         : 0;
                 width = Math.max(
                     width,
-                    contentWidth + CELL_PADDING_X * 2 + extra
+                    contentWidth + CELL_PADDING_X * 2 + extra + (column == 2 ? PolyPlusTabBadge.width(info) : 0)
                 );
             }
 
@@ -470,6 +470,13 @@ public class ExtendedStatsTabOverlay extends Gui {
                 drawPlayerHead(info, headX, headY, HEAD_ICON_SIZE);
                 textStartX += HEAD_ICON_SIZE + HEAD_TEXT_GAP;
                 reservedLeft += HEAD_ICON_SIZE + HEAD_TEXT_GAP;
+            }
+
+            int badgeWidth = column == 2 ? PolyPlusTabBadge.width(info) : 0;
+            if (badgeWidth > 0 && width > reservedLeft + badgeWidth) {
+                PolyPlusTabBadge.draw(textStartX, baselineY);
+                textStartX += badgeWidth;
+                reservedLeft += badgeWidth;
             }
 
             int maxTextWidth = Math.max(1, width - reservedLeft);
@@ -732,6 +739,9 @@ public class ExtendedStatsTabOverlay extends Gui {
         if (column == 0 && shouldHideTeamHeaderInExtendedView()) {
             return "";
         }
+        StatDefinition definition = ExtendedTabStatsColumns.definition(scope, column);
+        if (com.roxiun.mellow.api.pika.PikaNetwork.INSTANCE.active() && definition != null
+            && "winstreak".equals(definition.id())) return "Highest WS";
         String label = ExtendedTabStatsColumns.getHeaderLabel(scope, column);
         switch (label) {
             case "TEAM": case "STARS": case "NAME": case "LEVEL": case "WINS":
@@ -823,21 +833,23 @@ public class ExtendedStatsTabOverlay extends Gui {
             return TabHealthValueResolver.getFormattedHealth(mc, info);
         }
 
-        TabStats stats = Mellow.tabStats.get(playerName);
-        String resolvedRealName = Mellow.nickUtils == null
+        boolean pika = com.roxiun.mellow.api.pika.PikaNetwork.INSTANCE.active();
+        TabStats stats = pika ? com.roxiun.mellow.api.pika.PikaNetwork.INSTANCE.tab(playerName)
+            : Mellow.tabStats.get(playerName);
+        String resolvedRealName = pika || Mellow.nickUtils == null
             ? null
             : Mellow.nickUtils.getResolvedRealNameForNick(playerName);
         boolean isNicked =
-            Mellow.nickUtils != null && Mellow.nickUtils.isNicked(playerName);
+            !pika && Mellow.nickUtils != null && Mellow.nickUtils.isNicked(playerName);
         if (resolvedRealName != null && Mellow.nickUtils != null) {
             stats = Mellow.nickUtils.getResolvedTabStatsForNick(playerName, scope);
         }
 
         if (ExtendedTabStatsColumns.isTagsColumn(scope, column)) {
-            return buildTagsColumnValue(info, stats);
+            return pika ? "" : buildTagsColumnValue(info, stats);
         }
         if (ExtendedTabStatsColumns.isPingColumn(scope, column)) {
-            return buildPingColumnValue(info);
+            return pika ? Integer.toString(info.getResponseTime()) : buildPingColumnValue(info);
         }
 
         String[] tabData = PlayerUtils.getTabDisplayName2(playerName);
@@ -850,11 +862,15 @@ public class ExtendedStatsTabOverlay extends Gui {
         if (definition == null) return "";
         String value = getStatColumnValue(definition, team, name, suffix, teamColor, stats, isNicked, resolvedRealName, info);
 
-        if (column == 2 && shouldKeepTagsInName(scope)) {
+        if (!pika && column == 2 && shouldKeepTagsInName(scope)) {
             value = appendTagSuffixes(value, stats);
             value = appendListTags(value, info.getGameProfile().getId());
         }
 
+        if (column == 2 && value != null) {
+            if (pika) value = com.roxiun.mellow.api.pika.PikaNetwork.INSTANCE.decorateTabName(value, playerName);
+            return TabSocial.decorate(value, info);
+        }
         return value == null ? "" : value;
     }
 
@@ -1058,7 +1074,7 @@ public class ExtendedStatsTabOverlay extends Gui {
         NetworkPlayerInfo info
     ) {
         return (
-            Mellow.config != null &&
+            !com.roxiun.mellow.api.pika.PikaNetwork.INSTANCE.active() && Mellow.config != null &&
             Mellow.config.showHiddenWinstreaks &&
             Mellow.auroraWinstreakService != null &&
             info != null &&

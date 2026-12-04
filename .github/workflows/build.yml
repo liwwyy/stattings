@@ -1,63 +1,62 @@
-# Build Workflow
-
-name: Build with Gradle
+name: Build Stattings
 
 on:
-    pull_request:
-    workflow_dispatch:
-    push:
-        branches: ["**"]
+  pull_request:
+  workflow_dispatch:
+  push:
+    branches: ["**"]
+    tags: ["v*"]
 
-concurrency:
-    group: ${{ github.head_ref || format('{0}-{1}', github.ref, github.run_number) }}
-    cancel-in-progress: true
+permissions:
+  contents: read
 
 jobs:
-    build:
-        name: Build
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: |
+            25
+            21
+      - uses: gradle/actions/setup-gradle@v4
+      - run: ./gradlew :1.8.9-ornithe:build --no-daemon --configure-on-demand
+      - name: Stage remapped client jar
+        env:
+          RELEASE_REF: ${{ github.ref }}
+        run: |
+          version=$(sed -n 's/^mod_version=//p' gradle.properties)
+          if [[ "$RELEASE_REF" == refs/tags/* && "$RELEASE_REF" != "refs/tags/v$version" ]]; then
+            exit 1
+          fi
+          mkdir dist
+          cp "versions/1.8.9-ornithe/build/libs/Stattings-1.8.9-ornithe-$version.jar" dist/
+          cd dist
+          sha256sum *.jar > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: stattings-ornithe
+          path: dist/
+          if-no-files-found: error
 
-        runs-on: ubuntu-latest
-
-        steps:
-            - name: Checkout
-              uses: actions/checkout@v4
-              with:
-                  fetch-depth: 10
-
-            - name: Set up Java 8/25 compilers and JDK 21 Gradle runtime
-              uses: actions/setup-java@v4
-              with:
-                  java-version: |
-                      8
-                      25
-                      21
-                  distribution: temurin
-
-            - uses: actions/cache@v4
-              with:
-                  path: |
-                      ~/.gradle/caches
-                      ~/.gradle/wrapper
-                      **/loom-cache
-                      **/prebundled-jars
-                  key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
-                  restore-keys: |
-                      ${{ runner.os }}-gradle-
-
-            - name: Chmod Gradle
-              run: chmod +x ./gradlew
-
-            - name: Build
-              run: ./gradlew :1.8.9-forge:build :1.8.9-ornithe:build --no-daemon
-
-            - name: Get short SHA
-              id: vars
-              run: echo "sha_short=$(git rev-parse --short HEAD)" >> $GITHUB_OUTPUT
-
-            - name: Upload Build Artifacts
-              uses: actions/upload-artifact@v4
-              if: success()
-              with:
-                  name: Mellow-BleedingEdge-${{ steps.vars.outputs.sha_short }}
-                  path: versions/*/build/libs/*.jar
-                  retention-days: 30
+  release:
+    if: startsWith(github.ref, 'refs/tags/v') && github.repository == 'liwwyy/stattings'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: stattings-ornithe
+          path: dist
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          (cd dist && sha256sum --check SHA256SUMS)
+          gh release create "$TAG" dist/* --verify-tag --title "Stattings $TAG" --notes 'Minecraft 1.8.9 on Ornithe with OneConfig 1.6.1 or newer. Replace your existing Mellow jar to reuse its saved settings. Stattings is maintained by liwwyy and is based on Mellow by Roxiun, with original project credits to Melissa (melissalmao) and Fontaine by xanning. See the repository README for full credits.'

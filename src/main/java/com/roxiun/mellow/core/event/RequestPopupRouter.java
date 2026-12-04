@@ -55,6 +55,7 @@ public class RequestPopupRouter {
     /*@SubscribeEvent
     *///?}
     public void onRenderOverlay(RenderGameOverlayEvent.Post event) {
+        if (!com.roxiun.mellow.Mellow.isEnabled()) return;
         if (event.type != RenderGameOverlayEvent.ElementType.ALL) {
             return;
         }
@@ -73,9 +74,11 @@ public class RequestPopupRouter {
     //? if ornithe {
     @Subscribe
     public void onKeyInput(KeyInputEvent event) {
+        if (!com.roxiun.mellow.Mellow.isEnabled()) return;
     //?} else {
     /*@SubscribeEvent
     public void onKeyInput(InputEvent.KeyInputEvent event) {
+        if (!com.roxiun.mellow.Mellow.isEnabled()) return;
     *///?}
         if (
             config == null ||

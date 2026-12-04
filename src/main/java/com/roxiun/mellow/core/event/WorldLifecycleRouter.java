@@ -52,6 +52,8 @@ public class WorldLifecycleRouter {
     *///?}
 
         net.minecraft.client.Minecraft.getMinecraft().addScheduledTask(() -> {
+            com.roxiun.mellow.api.pika.PikaNetwork.INSTANCE.disconnect();
+            com.roxiun.mellow.feature.stats.tab.TabSocial.reset();
             numberDenicker.onWorldChange();
             pregameStats.onWorldChange();
             nickUtils.clearNicks();
