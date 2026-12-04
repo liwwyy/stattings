@@ -393,6 +393,7 @@ public class GuiPlayerTabOverlayMixin {
                 return new String[] { stat.style() == StatDefinition.Style.BEDWARS_STARS
                     ? formatStarsForTab(value, Mellow.config.showStarsWithBrackets) : value + "§r", "false" };
             case HEALTH:
+                if (pika && com.roxiun.mellow.api.pika.PikaNetwork.INSTANCE.waiting()) return null;
                 return new String[] { TabHealthValueResolver.getFormattedHealth(Minecraft.getMinecraft(), playerInfo), "false" };
             case NONE: case TAGS: case PING: return null;
             default: return value == null || value.isEmpty() ? null : new String[] { value, "false" };

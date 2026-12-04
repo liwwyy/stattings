@@ -25,6 +25,7 @@ public class MellowOneConfig extends Config {
     public int pikaApiWorkers = 8;
     public int pikaMode;
     public int pikaPeriod;
+    public int pikaNametagStat;
     public boolean highlightSocialPlayers = true;
     public boolean socialPregameSort;
     public int socialSortStat;

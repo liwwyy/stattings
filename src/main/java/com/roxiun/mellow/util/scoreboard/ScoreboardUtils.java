@@ -16,6 +16,10 @@ public final class ScoreboardUtils {
     private ScoreboardUtils() {}
 
     public static String getSidebarTitle() {
+        return getSidebarTitle(false);
+    }
+
+    public static String getSidebarTitle(boolean preferTeamSidebar) {
         Minecraft mc = Minecraft.getMinecraft();
         if (mc == null || mc.theWorld == null) {
             return "";
@@ -26,7 +30,7 @@ public final class ScoreboardUtils {
             return "";
         }
 
-        ScoreObjective objective = scoreboard.getObjectiveInDisplaySlot(1);
+        ScoreObjective objective = getSidebarObjective(mc, scoreboard, preferTeamSidebar);
         if (objective == null) {
             return "";
         }
@@ -38,6 +42,10 @@ public final class ScoreboardUtils {
     }
 
     public static List<String> getSidebarLines() {
+        return getSidebarLines(false);
+    }
+
+    public static List<String> getSidebarLines(boolean preferTeamSidebar) {
         Minecraft mc = Minecraft.getMinecraft();
         if (mc == null || mc.theWorld == null) {
             return Collections.emptyList();
@@ -48,7 +56,7 @@ public final class ScoreboardUtils {
             return Collections.emptyList();
         }
 
-        ScoreObjective objective = scoreboard.getObjectiveInDisplaySlot(1);
+        ScoreObjective objective = getSidebarObjective(mc, scoreboard, preferTeamSidebar);
         if (objective == null) {
             return Collections.emptyList();
         }
@@ -90,5 +98,15 @@ public final class ScoreboardUtils {
 
         Collections.reverse(lines);
         return lines;
+    }
+    private static ScoreObjective getSidebarObjective(Minecraft mc, Scoreboard scoreboard, boolean preferTeamSidebar) {
+        if (preferTeamSidebar && mc.thePlayer != null) {
+            ScorePlayerTeam team = scoreboard.getPlayersTeam(mc.thePlayer.getName());
+            if (team != null && team.getChatFormat() != null && team.getChatFormat().getColorIndex() >= 0) {
+                ScoreObjective objective = scoreboard.getObjectiveInDisplaySlot(3 + team.getChatFormat().getColorIndex());
+                if (objective != null) return objective;
+            }
+        }
+        return scoreboard.getObjectiveInDisplaySlot(1);
     }
 }

@@ -39,7 +39,7 @@ final class PikaStats {
     private final Map<String, Profile> profiles = new ConcurrentHashMap<>();
     private final Object pacing = new Object();
     private long nextRequest;
-    private long blockedUntil;
+    private volatile long blockedUntil;
     private volatile String rejectedKey;
     private volatile String key;
     private volatile long generation;
@@ -87,6 +87,12 @@ final class PikaStats {
         return row == null ? null : row.stats;
     }
 
+    String pendingStatus(String name, int mode, int period) {
+        if (System.currentTimeMillis() < blockedUntil) return "Rate limited";
+        Entry entry = rows.get(rowKey(name, mode, period));
+        return entry != null && !entry.pending && entry.stats == null ? "API unavailable" : "…";
+    }
+
     void request(String name, int mode, int period) {
         String credential = key;
         if (credential == null || rejected() || !PikaNetwork.validName(name)) return;
@@ -123,12 +129,25 @@ final class PikaStats {
         String id = normalize(name);
         Profile profile = profiles.get(id);
         if (profile == null || System.currentTimeMillis() - profile.time > FRESH) {
-            JsonObject data = read(url, credential, requestGeneration);
-            profile = new Profile(data);
-            if (requestGeneration == generation) profiles.put(id, profile);
+            try {
+                profile = new Profile(read(url, credential, requestGeneration));
+                if (requestGeneration == generation) profiles.put(id, profile);
+            } catch (HttpStatus status) {
+                if (status.code != 204 && status.code != 404) throw status;
+                profile = new Profile(new JsonObject());
+            }
         }
-        JsonObject data = read(url + "/leaderboard?type=bedwars&interval=" + select(PERIODS, period)
-            + "&mode=" + select(MODES, mode), credential, requestGeneration);
+        JsonObject data;
+        try {
+            data = read(url + "/leaderboard?type=bedwars&interval=" + select(PERIODS, period)
+                + "&mode=" + select(MODES, mode), credential, requestGeneration);
+        } catch (HttpStatus status) {
+            if (status.code == 204 || status.code == 404) {
+                return new TabStats(null, null, java.util.Collections.singletonMap("pika_status",
+                    status.code == 204 ? "Stats hidden" : "No stats"));
+            }
+            throw status;
+        }
         Map<String, String> values = new LinkedHashMap<>();
         String guild = text(object(profile.data, "clan").get("name"));
         if (!guild.isEmpty()) values.put("pika_guild", guild);
@@ -194,8 +213,7 @@ final class PikaStats {
                 }
             }
             if ((code == 401 || code == 403) && credential.equals(key)) rejectedKey = credential;
-            if (code == 204 || code == 404) return new JsonObject();
-            if (code != 200 || response.body() == null) throw new IOException("Pika HTTP " + code);
+            if (code != 200 || response.body() == null) throw new HttpStatus(code);
             byte[] json;
             try (java.io.InputStream stream = response.body().byteStream()) {
                 java.io.ByteArrayOutputStream body = new java.io.ByteArrayOutputStream();
@@ -256,6 +274,14 @@ final class PikaStats {
     }
     private static int zero(Integer value) {
         return value == null ? 0 : value;
+    }
+
+    private static final class HttpStatus extends IOException {
+        final int code;
+        HttpStatus(int code) {
+            super("Pika HTTP " + code);
+            this.code = code;
+        }
     }
 
     private static final class Entry {

@@ -71,8 +71,8 @@ public final class PikaNetwork {
             com.roxiun.mellow.feature.stats.tab.TabSocial.clearArrivals();
             stats.resetRequests();
         }
-        String title = ScoreboardUtils.getSidebarTitle();
-        List<String> lines = ScoreboardUtils.getSidebarLines();
+        String title = ScoreboardUtils.getSidebarTitle(true);
+        List<String> lines = ScoreboardUtils.getSidebarLines(true);
         int phase = bedWarsPhase(title, lines);
         if (active && phase == 0) stats.resetRequests();
         active = phase != 0;
@@ -86,7 +86,7 @@ public final class PikaNetwork {
         }
         List<NetworkPlayerInfo> players = rows(connection.getPlayerInfoMap());
         com.roxiun.mellow.feature.stats.tab.TabSocial.observeArrivals(players);
-        if (!active || !authenticated || stats.rejected() || !Mellow.config.tabStats) return;
+        if (!active || !authenticated || stats.rejected() || !Mellow.config.tabStats && Mellow.config.pikaNametagStat == 0) return;
         stats.resize(Mellow.config.pikaApiWorkers);
         request(mc.thePlayer.getName());
         int count = 0;
@@ -158,7 +158,9 @@ public final class PikaNetwork {
     public String decorateTabName(String text, String name) {
         TabStats row = tab(name);
         if (row == null) {
-            return text + (!authenticated || stats.rejected() ? " §8[API key]" : " §8[…]") + "§r";
+            String status = !authenticated || stats.rejected() ? "API key"
+                : stats.pendingStatus(name, Mellow.config.pikaMode, Mellow.config.pikaPeriod);
+            return text + " §8[" + status + "]§r";
         }
         String status = row.value("pika_status");
         return status == null ? text : text + " §8[" + status + "]§r";
@@ -171,6 +173,7 @@ public final class PikaNetwork {
         TabStats result = tab(name);
         request(name);
         if (result == null) return "§7Fetching Pika BedWars stats for " + name + ". Run the command again shortly.";
+        if (result.value("pika_status") != null) return "§7" + name + " §8| §7" + result.value("pika_status");
         return "§b" + name + " §7| Pika BedWars §7| FKDR: §f" + value(result, "fkdr")
             + " §7| WLR: §f" + value(result, "wlr") + " §7| Highest WS: §f" + value(result, "winstreak");
     }

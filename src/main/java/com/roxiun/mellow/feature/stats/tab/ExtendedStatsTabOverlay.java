@@ -830,7 +830,8 @@ public class ExtendedStatsTabOverlay extends Gui {
         }
 
         if (ExtendedTabStatsColumns.isHealthColumn(scope, column)) {
-            return TabHealthValueResolver.getFormattedHealth(mc, info);
+            return com.roxiun.mellow.api.pika.PikaNetwork.INSTANCE.waiting() ? ""
+                : TabHealthValueResolver.getFormattedHealth(mc, info);
         }
 
         boolean pika = com.roxiun.mellow.api.pika.PikaNetwork.INSTANCE.active();
