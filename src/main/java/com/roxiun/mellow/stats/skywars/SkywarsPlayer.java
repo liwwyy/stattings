@@ -6,6 +6,8 @@ import java.text.DecimalFormat;
 
 public class SkywarsPlayer {
 
+    private static final java.util.regex.Pattern LEVEL_NUMBER = java.util.regex.Pattern.compile("\\d+");
+
     private final String name;
     private final String formattedNameWithRank;
     private final String levelFormatted;
@@ -29,8 +31,8 @@ public class SkywarsPlayer {
     ) {
         this.name = name;
         this.formattedNameWithRank = formattedNameWithRank;
-        this.levelFormatted = levelFormatted;
-        this.levelFormattedWithBrackets = levelFormattedWithBrackets;
+        this.levelFormatted = recolorLevel(levelFormatted);
+        this.levelFormattedWithBrackets = recolorLevel(levelFormattedWithBrackets);
         this.kdr = kdr;
         this.wins = wins;
         this.losses = losses;
@@ -50,13 +52,25 @@ public class SkywarsPlayer {
     }
 
     public String getLevelFormatted() {
-        return levelFormatted == null ? "§70" : StatTextColors.level(level) + levelFormatted.replaceAll("§.", "");
+        return levelFormatted == null ? "§70" : levelFormatted;
     }
 
     public String getLevelFormattedWithBrackets() {
         return levelFormattedWithBrackets == null
             ? "§7[§70✯§7]"
-            : StatTextColors.level(level) + levelFormattedWithBrackets.replaceAll("§.", "");
+            : levelFormattedWithBrackets;
+    }
+
+    private static String recolorLevel(String formatted) {
+        if (formatted == null) return null;
+        String plain = formatted.replaceAll("§.", "");
+        java.util.regex.Matcher digits = LEVEL_NUMBER.matcher(plain);
+        if (!digits.find()) return formatted;
+        try {
+            return StatTextColors.level(Integer.parseInt(digits.group())) + plain;
+        } catch (NumberFormatException ignored) {
+            return formatted;
+        }
     }
 
     public double getKdr() {
