@@ -185,8 +185,14 @@ final class TabIntegrationSmokeTest {
 *///?}
                 check(layout.width() + 2 <= resolution.getScaledWidth(), "Tab exceeded screen width");
                 check(layout.totalHeight() + 10 <= resolution.getScaledHeight(), "Footer exceeded screen height");
-                check(layout.visibleCount() < layout.players().size(), "Large list did not scroll");
-                Mellow.tabOverlayRouter.getOverlay().handleMouseWheel(-120);
+                // A large monitor at GUI scale 1 can fit the entire list. Exercise scrolling
+                // with a controlled viewport and keep rendering at the real GUI size too.
+                ExtendedStatsTabOverlay.Layout small = Mellow.tabOverlayRouter.getOverlay().measure(
+                    layout.scope(), resolution.getScaledWidth(), 180, accessor.mellow$getHeader(),
+                    accessor.mellow$getFooter(), objective);
+                check(small.visibleCount() < small.players().size(), "Large list did not scroll in the compact viewport");
+                check(Mellow.tabOverlayRouter.getOverlay().handleMouseWheel(-120), "Scroll input was not applied");
+                VanillaHudTabIntegration.measureCurrent();
                 render(mc, tab, board, objective, "tab-scroll-scale-" + scale + ".png");
             }
 //? if ornithe {
