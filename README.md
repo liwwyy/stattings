@@ -2,7 +2,7 @@
 
 Stattings is a drop-in replacement for Mellow on Minecraft 1.8.9 with Ornithe and OneConfig v1. It supports Hypixel and PikaNetwork BedWars. Install the [Ornithe jar](https://github.com/liwwyy/stattings/releases) in place of Mellow to keep your preferences. Use OneConfig 1.6.1 or newer. With PolyPlus installed, use PolyPlus 1.4.0 or newer.
 
-PikaNetwork players with a linked Discord account receive their stats key automatically after joining a lobby. BedWars stats use the existing OneConfig tab controls. The **Stats → PikaNetwork** section includes the worker count, mode, period, and optional nametag statistic. On Hypixel, open the friend list with `/friend list` to populate friend highlights for the pages you view.
+PikaNetwork players with a linked Discord account receive their stats key automatically after joining a lobby. BedWars stats use the existing OneConfig tab controls. The **Stats → PikaNetwork** section includes the worker count, mode, period, and nametag statistic. Pika nametags show FKDR by default on new profiles. Choose **Above Name** under **Pika Nametag Stat Position** for a separate line. On Hypixel, open the friend list with `/friend list` to populate friend highlights for the pages you view.
 
 Stattings is maintained by **liwwyy**. The Pika integration uses [ChuStatsu](https://github.com/liwwyy/ChuStatsu) and [PikaNetwork’s public stats API](https://stats.pika-network.net/docs) as references. Mellow’s original project documentation and credits follow.
 

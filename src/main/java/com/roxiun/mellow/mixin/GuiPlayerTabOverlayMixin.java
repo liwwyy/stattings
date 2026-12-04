@@ -50,9 +50,10 @@ public class GuiPlayerTabOverlayMixin {
         com.roxiun.mellow.api.pika.PikaNetwork pika = com.roxiun.mellow.api.pika.PikaNetwork.INSTANCE;
         if (pika.active()) {
             TabStats result = pika.tab(playerName);
-            String name = result == null ? cir.getReturnValue()
+            String original = getOriginalDisplayName(networkPlayerInfoIn);
+            String name = result == null ? original
                 : handlePlayerWithStats(networkPlayerInfoIn, playerName, result, StatScope.BEDWARS, null);
-            if (name == null || name.isEmpty()) name = cir.getReturnValue();
+            if (name == null || name.isEmpty()) name = original;
             cir.setReturnValue(com.roxiun.mellow.feature.stats.tab.TabSocial.decorate(name, networkPlayerInfoIn));
             return;
         }

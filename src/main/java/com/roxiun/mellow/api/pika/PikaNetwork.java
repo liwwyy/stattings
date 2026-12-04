@@ -72,22 +72,24 @@ public final class PikaNetwork {
             connection = mc.getNetHandler();
             joined = now;
         }
+        String title = ScoreboardUtils.getSidebarTitle(true);
+        List<String> lines = ScoreboardUtils.getSidebarLines(true);
+        boolean spectator = mc.thePlayer.isSpectator() || spectatorSidebar(title, lines);
+        boolean recentStart = lastMatchSignal > 0 && now - lastMatchSignal <= SIDEBAR_TRANSITION_MS;
+        boolean recentBedWars = lastBedWarsSidebar > 0 && now - lastBedWarsSidebar <= SIDEBAR_TRANSITION_MS;
         if (world != mc.theWorld) {
             world = mc.theWorld;
-            if (lastMatchSignal == 0 || now - lastMatchSignal > SIDEBAR_TRANSITION_MS) {
+            if (!recentStart && !(phase == LIVE && spectator && recentBedWars)) {
                 phase = OUTSIDE;
                 lastBedWarsSidebar = 0;
+                recentBedWars = false;
             }
             com.roxiun.mellow.feature.stats.tab.TabSocial.clearArrivals();
             stats.resetRequests();
         }
-        String title = ScoreboardUtils.getSidebarTitle(true);
-        List<String> lines = ScoreboardUtils.getSidebarLines(true);
         int nextPhase = bedWarsPhase(title, lines);
+        nextPhase = resolvePhase(phase, nextPhase, title, lines, recentStart, recentBedWars, spectator);
         if (nextPhase != OUTSIDE) lastBedWarsSidebar = now;
-        boolean recentStart = lastMatchSignal > 0 && now - lastMatchSignal <= SIDEBAR_TRANSITION_MS;
-        nextPhase = resolvePhase(phase, nextPhase, title, lines, recentStart,
-            lastBedWarsSidebar > 0 && now - lastBedWarsSidebar <= SIDEBAR_TRANSITION_MS);
         if (phase != OUTSIDE && nextPhase == OUTSIDE) {
             stats.resetRequests();
             lastMatchSignal = 0;
@@ -148,18 +150,42 @@ public final class PikaNetwork {
     }
 
     static int resolvePhase(int previous, int observed, String title, List<String> lines,
-                            boolean recentStart, boolean recentBedWarsSidebar) {
-        if (observed == LIVE || recentStart && !plain(title).contains("lobby")) return LIVE;
+                            boolean recentStart, boolean recentBedWarsSidebar, boolean spectator) {
+        if (observed == LIVE) return LIVE;
+        if (lobbySidebar(title, lines)) return OUTSIDE;
+        if (recentStart) return LIVE;
+        if (observed == WAITING && !spectator) return WAITING;
+
+        boolean bedWars = isBedWarsText(title) || lines.stream().anyMatch(PikaNetwork::isBedWarsText);
+        if (spectator && (bedWars || previous == LIVE && (title.isEmpty() || spectatorTitle(title)))) return LIVE;
         if (observed == WAITING) return WAITING;
-        if (previous == LIVE && (isBedWarsText(title) || title.isEmpty() && recentBedWarsSidebar)) {
-            for (String line : lines) {
-                String text = plain(line).trim();
-                if (text.startsWith("your level") || text.startsWith("level progress") || text.startsWith("select a mode")
-                    || text.startsWith("lobby:") || text.contains("coins:")) return OUTSIDE;
-            }
-            return LIVE;
-        }
+        if (previous == LIVE && (bedWars || title.isEmpty() && recentBedWarsSidebar)) return LIVE;
         return OUTSIDE;
+    }
+
+    private static boolean lobbySidebar(String title, List<String> lines) {
+        String heading = plain(title).trim();
+        if (heading.contains("lobby") || heading.equals("pika network") || heading.equals("pikanetwork")) return true;
+        for (String line : lines) {
+            String text = plain(line).trim();
+            if (text.startsWith("your level") || text.startsWith("level progress") || text.startsWith("select a mode")
+                || text.startsWith("lobby:") || text.startsWith("coins:")) return true;
+        }
+        return false;
+    }
+
+    static boolean spectatorSidebar(String title, List<String> lines) {
+        if (spectatorTitle(title)) return true;
+        for (String line : lines) {
+            String text = plain(line).trim();
+            if (spectatorTitle(text) || text.startsWith("spectating:") || text.startsWith("you are spectating")) return true;
+        }
+        return false;
+    }
+
+    private static boolean spectatorTitle(String title) {
+        String heading = plain(title).trim();
+        return heading.equals("spectating") || heading.equals("spectator") || heading.equals("spectator mode");
     }
 
     private static boolean isBedWarsText(String value) {

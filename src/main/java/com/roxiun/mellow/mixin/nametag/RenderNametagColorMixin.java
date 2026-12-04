@@ -1,7 +1,16 @@
 package com.roxiun.mellow.mixin.nametag;
 
 //? if ornithe {
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.roxiun.mellow.Mellow;
+import com.roxiun.mellow.api.pika.PikaNetwork;
+import com.roxiun.mellow.data.TabStats;
 import com.roxiun.mellow.util.RgbaColor;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.util.EnumChatFormatting;
+import org.spongepowered.asm.mixin.Unique;
 //?} else {
 /*import cc.polyfrost.oneconfig.config.core.OneColor;
 *///?}
@@ -16,18 +25,33 @@ import org.spongepowered.asm.mixin.injection.invoke.arg.Args;
 public class RenderNametagColorMixin {
 
     //? if ornithe {
-    @org.spongepowered.asm.mixin.injection.ModifyVariable(method = "renderLivingLabel", at = @At("HEAD"),
-        argsOnly = true, ordinal = 0)
-    private String mellow$pikaStat(String label, net.minecraft.entity.Entity entity) {
-        com.roxiun.mellow.api.pika.PikaNetwork pika = com.roxiun.mellow.api.pika.PikaNetwork.INSTANCE;
-        if (!pika.active() || !(entity instanceof net.minecraft.entity.player.EntityPlayer)
-            || label == null || !label.contains(entity.getName())) return label;
-        int option = com.roxiun.mellow.Mellow.config.pikaNametagStat;
-        String[] ids = {"", "fkdr", "stars", "wlr", "winstreak", "finals", "wins", "beds"};
-        if (option <= 0 || option >= ids.length) return label;
-        com.roxiun.mellow.data.TabStats stats = pika.tab(entity.getName());
-        String value = stats == null ? null : stats.value(ids[option]);
-        return value == null ? label : label + " §8| §7" + value;
+    @Unique private static final String[] mellow$PIKA_STATS =
+        {"", "fkdr", "stars", "wlr", "winstreak", "finals", "wins", "beds"};
+
+    @WrapMethod(method = "renderLivingLabel")
+    private void mellow$renderPikaStat(Entity entity, String label, double x, double y, double z, int maxDistance,
+                                      Operation<Void> original) {
+        PikaNetwork pika = PikaNetwork.INSTANCE;
+        if (!pika.active() || !(entity instanceof EntityPlayer) || label == null) {
+            original.call(entity, label, x, y, z, maxDistance);
+            return;
+        }
+        String plain = EnumChatFormatting.getTextWithoutFormattingCodes(label);
+        int option = Mellow.config.pikaNametagStat;
+        if (plain == null || !plain.contains(entity.getName()) || option <= 0 || option >= mellow$PIKA_STATS.length) {
+            original.call(entity, label, x, y, z, maxDistance);
+            return;
+        }
+        TabStats stats = pika.tab(entity.getName());
+        String value = stats == null ? null : stats.value(mellow$PIKA_STATS[option]);
+        if (value == null || value.isEmpty()) {
+            original.call(entity, label, x, y, z, maxDistance);
+        } else if (Mellow.config.pikaNametagStatPosition == 1) {
+            original.call(entity, label, x, y, z, maxDistance);
+            original.call(entity, "§7" + value, x, y + 0.28, z, maxDistance);
+        } else {
+            original.call(entity, label + " §8| §7" + value, x, y, z, maxDistance);
+        }
     }
     //?}
 

@@ -43,7 +43,11 @@ public class MellowOneConfig extends Config {
 
     @Dropdown(title = "Pika Nametag Stat", category = "Stats", subcategory = "PikaNetwork",
         options = {"Off", "FKDR", "LVL", "WLR", "HWS", "Finals", "Wins", "Beds"})
-    public int pikaNametagStat;
+    public int pikaNametagStat = 1;
+
+    @Dropdown(title = "Pika Nametag Stat Position", category = "Stats", subcategory = "PikaNetwork",
+        options = {"Beside Name", "Above Name"})
+    public int pikaNametagStatPosition;
 
     @Switch(title = "Auto Update Check", category = "General", subcategory = "General")
     public boolean autoUpdateCheck = true;
@@ -794,6 +798,8 @@ public class MellowOneConfig extends Config {
         dependOn("enableReplayRecording", "recordChatInReplays");
         dependOn("printStats", "tags");
         dependOn("socialPregameSort", "socialSortStat");
+        displayWhen("pikaNametagStatPosition", () -> pikaNametagStat != 0 ? Property.Display.SHOWN : Property.Display.HIDDEN,
+            "pikaNametagStat");
         dependOn("tabStats", "highlightSocialPlayers", "socialPregameSort", "pikaArrivalGrouping", "pikaMatchSummary");
         dependOn("tabStats", "showStarsWithBrackets", "showNickWithBrackets", "showRanksInGameTabStats",
             "extendedTabStatsView", "extendedTabStatsDoubleTapPin", "extendedTabStatsStyle", "extendedTabStatsInLobbies", "extendedTabStatsHeaders", "extendedTabStatsShowHeads",
