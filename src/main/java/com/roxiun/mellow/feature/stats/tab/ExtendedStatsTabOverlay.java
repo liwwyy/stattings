@@ -843,7 +843,8 @@ public class ExtendedStatsTabOverlay extends Gui {
             ? null
             : Mellow.nickUtils.getResolvedRealNameForNick(playerName);
         boolean isNicked =
-            !pika && Mellow.nickUtils != null && Mellow.nickUtils.isNicked(playerName);
+            pika ? com.roxiun.mellow.api.pika.PikaNetwork.isNicked(stats)
+                : Mellow.nickUtils != null && Mellow.nickUtils.isNicked(playerName);
         if (resolvedRealName != null && Mellow.nickUtils != null) {
             stats = Mellow.nickUtils.getResolvedTabStatsForNick(playerName, scope);
         }
@@ -871,6 +872,9 @@ public class ExtendedStatsTabOverlay extends Gui {
         }
 
         if (column == 2 && value != null) {
+            if (pika && isNicked && !ExtendedTabStatsColumns.showsBedWarsLevel(config)) {
+                value += " " + TabNameFormatter.nickLabel(config.showNickWithBrackets);
+            }
             return TabSocial.decorate(value, info);
         }
         return value == null ? "" : value;
@@ -889,13 +893,13 @@ public class ExtendedStatsTabOverlay extends Gui {
                     HypixelFeatures.getInstance().getGameSnapshot(), config.showRanksInGameTabStats, isNicked);
             case BEDWARS_STARS:
             case BADGE:
-                if (isNicked && (value == null || value.isEmpty())) return getNickLabel();
+                if (isNicked && (value == null || value.isEmpty())) return TabNameFormatter.nickLabel(config.showNickWithBrackets);
                 if (value == null || value.isEmpty()) return "";
                 return definition.style() == StatDefinition.Style.BEDWARS_STARS
                     && !com.roxiun.mellow.api.pika.PikaNetwork.INSTANCE.active()
                     ? formatStarsForTab(value, config.showStarsWithBrackets) : value + "§r";
             case TITLE:
-                if (isNicked && (value == null || value.isEmpty())) return getNickLabel();
+                if (isNicked && (value == null || value.isEmpty())) return TabNameFormatter.nickLabel(config.showNickWithBrackets);
                 return getExtendedStatValue(stats, value, isNicked);
             case BEDWARS_WINSTREAK:
                 return buildBedwarsWinstreakValue(stats, isNicked, info);
@@ -1106,13 +1110,6 @@ public class ExtendedStatsTabOverlay extends Gui {
             ExtendedTabStatsColumns.isTagsColumn(scope, column) ||
             ExtendedTabStatsColumns.isPingColumn(scope, column)
         );
-    }
-
-    private String getNickLabel() {
-        if (Mellow.config.showNickWithBrackets) {
-            return "§5[§lNICK§r§5]§r";
-        }
-        return "§5§lNICK§r";
     }
 
     private boolean hasResolvedRealName(String resolvedRealName) {

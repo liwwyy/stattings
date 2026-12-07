@@ -11,6 +11,10 @@ import net.minecraft.world.WorldSettings;
 public final class TabNameFormatter {
     private TabNameFormatter() {}
 
+    public static String nickLabel(boolean brackets) {
+        return brackets ? "§5[§lNICK§r§5]§r" : "§5§lNICK§r";
+    }
+
     public static String format(NetworkPlayerInfo info, String teamPrefix, String rankedName,
                                 GameSnapshot snapshot, boolean enabled, boolean nicked) {
         return format(info.getGameProfile().getName(), PlayerUtils.getRawTabListName(info),

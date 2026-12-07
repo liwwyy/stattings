@@ -162,6 +162,14 @@ public final class ExtendedTabStatsColumns {
         }
         return result;
     }
+    public static boolean showsBedWarsLevel(MellowOneConfig config) {
+        int level = index(StatScope.BEDWARS, "stars");
+        for (int column : getConfiguredStatsForScope(StatScope.BEDWARS, config)) {
+            if (column == level) return true;
+        }
+        return false;
+    }
+
     public static StatDefinition definition(StatScope scope, int column) {
         GameDefinition<?> game = GameRegistry.find(scope);
         return game == null ? null : game.column(column);

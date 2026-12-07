@@ -259,6 +259,10 @@ public final class PikaNetwork {
         return stats.get(name, Mellow.config.pikaMode, Mellow.config.pikaPeriod);
     }
 
+    public static boolean isNicked(TabStats stats) {
+        return stats != null && PikaStats.NICKED.equals(stats.value("pika_status"));
+    }
+
     public String lookupMessage(String name) {
         if (!connected()) return "§7Join PikaNetwork to look up BedWars stats.";
         String manual = manualKey();
@@ -268,6 +272,8 @@ public final class PikaNetwork {
         TabStats result = tab(name);
         stats.request(name, Mellow.config.pikaMode, Mellow.config.pikaPeriod);
         if (result == null) return "§7Fetching Pika BedWars stats for " + name + ". Run the command again shortly.";
+        if (isNicked(result)) return "§7" + name + " §8| "
+            + com.roxiun.mellow.feature.stats.tab.TabNameFormatter.nickLabel(Mellow.config.showNickWithBrackets);
         if (result.value("pika_status") != null) return "§7" + name + " §8| §7" + result.value("pika_status");
         return "§b" + name + " §7| Pika BedWars §7| LVL: §f" + value(result, "stars") + " §7| FKDR: §f" + value(result, "fkdr")
             + " §7| WLR: §f" + value(result, "wlr") + " §7| HWS: §f" + value(result, "winstreak");

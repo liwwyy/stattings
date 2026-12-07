@@ -23,13 +23,13 @@ import okhttp3.Request;
 import okhttp3.Response;
 
 final class PikaStats {
+    static final String NICKED = "Nicked";
     private static final String HOST = "https://stats.pika-network.net/api/profile/";
     private static final long FRESH = 300_000;
     private static final long RETRY = 10_000;
     private static final String[] MODES = {"ALL_MODES", "SOLO", "DOUBLES", "QUAD"};
     private static final String[] PERIODS = {"total", "weekly", "monthly", "yearly"};
-    private final OkHttpClient http = new OkHttpClient.Builder().followRedirects(false)
-        .followSslRedirects(false).retryOnConnectionFailure(false).callTimeout(12, TimeUnit.SECONDS).build();
+    private final OkHttpClient http;
     private final ThreadPoolExecutor workers = new ThreadPoolExecutor(8, 8, 30, TimeUnit.SECONDS,
         new ArrayBlockingQueue<>(80), task -> {
             Thread worker = new Thread(task, "Stattings-Pika");
@@ -47,6 +47,12 @@ final class PikaStats {
     private long nextPrune;
 
     PikaStats() {
+        this(new OkHttpClient.Builder().followRedirects(false).followSslRedirects(false)
+            .retryOnConnectionFailure(false).callTimeout(12, TimeUnit.SECONDS).build());
+    }
+
+    PikaStats(OkHttpClient http) {
+        this.http = http;
         workers.allowCoreThreadTimeOut(true);
     }
 
@@ -122,7 +128,7 @@ final class PikaStats {
         }
     }
 
-    private TabStats fetch(String name, int mode, int period, String credential, long requestGeneration)
+    TabStats fetch(String name, int mode, int period, String credential, long requestGeneration)
         throws IOException, InterruptedException {
         String url = HOST + name;
         String id = normalize(name);
@@ -132,7 +138,9 @@ final class PikaStats {
                 profile = new Profile(read(url, credential, requestGeneration));
                 if (requestGeneration == generation) profiles.put(id, profile);
             } catch (HttpStatus status) {
-                if (status.code != 204 && status.code != 404) throw status;
+                // ChuStatsu treats an unrecognized profile as a nick. Match that only on this endpoint.
+                if (status.code == 400 || status.code == 404) return status(NICKED);
+                if (status.code != 204) throw status;
                 profile = new Profile(new JsonObject());
             }
         }
@@ -141,10 +149,8 @@ final class PikaStats {
             data = read(url + "/leaderboard?type=bedwars&interval=" + select(PERIODS, period)
                 + "&mode=" + select(MODES, mode), credential, requestGeneration);
         } catch (HttpStatus status) {
-            if (status.code == 204 || status.code == 404) {
-                return new TabStats(null, null, java.util.Collections.singletonMap("pika_status",
-                    status.code == 204 ? "Stats hidden" : "No stats"));
-            }
+            if (status.code == 204) return status("Stats hidden");
+            if (status.code == 400 || status.code == 404) return status("No stats");
             throw status;
         }
         Map<String, String> values = new LinkedHashMap<>();
@@ -192,6 +198,10 @@ final class PikaStats {
         if (wins != null && losses != null) values.put("wlr", formatted.value("wlr"));
         if (wins == null && finals == null && beds == null && highestStreak == null) values.put("pika_status", "No stats");
         return new TabStats(null, null, values);
+    }
+
+    private static TabStats status(String status) {
+        return new TabStats(null, null, java.util.Collections.singletonMap("pika_status", status));
     }
 
     private JsonObject read(String url, String credential, long requestGeneration)
